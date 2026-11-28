@@ -204,6 +204,7 @@ body{touch-action:manipulation}
    <div class="layers"><button type="button" class="chip" data-l="T" onclick="lay('T')">🚦 الزحمة</button><button type="button" class="chip on" data-l="C" onclick="lay('C')">📷 رادارات</button><button type="button" class="chip on" data-l="K" onclick="lay('K')">🛑 تفتيش</button><button type="button" class="chip" data-l="B" onclick="lay('B')">💰 بوابات</button><button type="button" class="chip" id="cM" style="display:none;border-color:var(--or)" onclick="motionAsk()">📳 فعّل حساس الصدمات</button></div>
    <button type="button" class="recenter" onclick="recenter()" aria-label="توسيط الخريطة على موقعك">⌖</button></div>
   <div class="pill" id="tfbar" style="margin:8px 12px 0;justify-content:center;border-radius:12px;background:var(--p2)"><span>🚦</span><span id="tf">حالة الطريق: بنجهزها...</span></div>
+  <div class="pill" id="fogbar" style="display:none;margin:6px 12px 0;border-radius:12px;background:#334155;line-height:1.7;align-items:flex-start"><span>🌫️</span><span id="fogt"></span></div>
   <div id="actions">
    <button type="button" class="b-sos sosprog" id="sosb" aria-label="طوارئ: اضغط مطولًا"><i></i><span class="i"><svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg></span>اضغط مطولًا: طوارئ</button>
    <button type="button" class="b-tow" onclick="sos('طلب ونش / صيانة')"><span class="i"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>ونش وصيانة</button>
@@ -233,6 +234,7 @@ body{touch-action:manipulation}
   <div class="card" id="guidecard"><h4>📘 دليل التشغيل</h4><details><summary style="cursor:pointer;font-weight:700">إزاي أخلي التطبيق يفضل شغال وأنا سايق</summary><div style="font-size:14px;line-height:1.9;margin-top:8px">• سيب التطبيق مفتوح على الشاشة وخلي الشاشة منورة. لو قفلت الشاشة أو فتحت تطبيق تاني، التتبع والتنبيهات بتقف.<br>• ركّب التطبيق على الشاشة الرئيسية (من قايمة المتصفح: إضافة إلى الشاشة الرئيسية).<br>• الموقع: اسمح بالموقع الدقيق أثناء استخدام التطبيق.<br>• أندرويد: من إعدادات الموبايل خلّي بطارية المتصفح "بدون قيود" وقفّل توفير الطاقة، ومتقفلش التطبيق بالسحب من الشاشات الأخيرة.<br>• آيفون: افتحه من Safari، وقفّل وضع الطاقة المنخفضة، وخلّي القفل التلقائي "أبدًا" أثناء الرحلة.<br>• ثبّت الموبايل في حامل وشغّل الصوت. الشاحن بيساعد لأن التتبع بيستهلك بطارية.<br>• الأسطول والزحمة محتاجين نت. الرادارات المحفوظة بتشتغل من غير نت.<br>• التطبيق مساعد بس، مش بديل لانتباهك على الطريق.<br><span id="gd_st" style="color:var(--mu)"></span></div></details><p style="font-size:13px;color:var(--mu);margin-top:8px" id="verl"></p></div>
   <div class="card"><h4>مصادر البيانات (حقيقية)</h4>
    <p>📷 الرادارات ونقاط التفتيش والبوابات وحدود السرعة: خريطة OpenStreetMap (بيانات مجتمع، بتتحدث على طول). مش قاعدة بيانات رسمية، فممكن تفوتها نقط جديدة أو متحركة.</p>
+   <p>🌫️ تحذير الضباب: بيانات رؤية الطقس من Open-Meteo لمنطقتك (إقليمية، مش قياس على طريقك). التطبيق مبيشوفش الضباب بنفسه، وبلاغات "ضباب هنا" من سواقين أسطولك بس وبتختفي بعد ساعة ونص.</p>
    <p>🚦 الزحمة والحوادث: TomTom Traffic، بنقيس السرعة الفعلية قصاد السرعة الطبيعية على الطريق.</p>
    <p>📍 مواقع الشاحنات: GPS موبايل السائق لحظيًا. التطبيق لازم يكون مفتوح والشاشة منورة.</p>
    <p>💥 الصدمة والفرملة العنيفة من حساسات الموبايل وسرعة الـGPS. الحساسات حساسيتها مضبوطة بشكل عام ومحتاجة ضبط على شاحنتك.</p>
@@ -419,7 +421,7 @@ function checks(){const cap=ST.cap||70,lim=effLimit(),over=speed>lim+3;
  else{$('nl').textContent='قدامك';$('nv').textContent='الطريق خالي';$('ns').textContent='مفيش رادار أو نقطة قريبة'}
  if(over&&speed>cap+3&&cool('cap',60000))banner('🚛','تخطيت سرعة الشاحنة ('+cap+'). هدّي السرعة.',true);
  // community hazards from fleet
- Object.values(events).forEach(v=>{if(!gotFix||v.lat==null||v.truck===TNAME||Date.now()-v.ts>3*3600e3)return;if(['hazard','checkpoint','radar','closed','stopped','bump','fog','sos','impact','crash'].includes(v.type)&&dist(pos,[v.lat,v.lon])<900&&cool('h'+v.k,600000))banner((EVT[v.type]||['⚠️'])[0],(EVT[v.type]||['','بلاغ'])[1]+' قدامك بعد '+fmtD(dist(pos,[v.lat,v.lon]))+' (بلاغ من '+v.truck+')',false)})}
+ Object.values(events).forEach(v=>{if(!gotFix||v.lat==null||v.truck===TNAME||Date.now()-v.ts>(v.type=='fog'?5400e3:3*3600e3))return;if(['hazard','checkpoint','radar','closed','stopped','bump','fog','sos','impact','crash'].includes(v.type)&&dist(pos,[v.lat,v.lon])<900&&cool('h'+v.k,600000))banner((EVT[v.type]||['⚠️'])[0],(EVT[v.type]||['','بلاغ'])[1]+' قدامك بعد '+fmtD(dist(pos,[v.lat,v.lon]))+' (بلاغ من '+v.truck+')',false)})}
 /* ---------- firebase (streaming, low data) ---------- */
 function fbPut(p,o){return fetch(FB+p+'.json',{method:'PUT',body:JSON.stringify(o)}).catch(()=>{})}
 function fbPost(p,o){return fetch(FB+p+'.json',{method:'POST',body:JSON.stringify(o)}).catch(()=>{})}
@@ -436,7 +438,7 @@ function startFleet(){if(!live)return;
  stream(FB+'/f2/'+FLEET+'/events.json?orderBy="$key"&limitToLast='+(ROLE=='ops'?500:40),()=>events,v=>{events=v&&typeof v=='object'?v:{}},()=>{Object.keys(events).forEach(k=>{events[k].k=k});onEvents()})}
 function ensureTrucks(){if(!live||trucksOn)return;trucksOn=true;stream(FB+'/f2/'+FLEET+'/trucks.json',()=>trucks,v=>{trucks=v&&typeof v=='object'?v:{}},()=>{fleetLoaded=true;renderOps()})}
 function onEvents(){Object.values(events).forEach(v=>{if(seenEv[v.k])return;seenEv[v.k]=1;if(Date.now()-v.ts>6*3600e3)return;
-  if(v.lat!=null&&!evMk[v.k]&&opsmap){const e=EVT[v.type]||['⚠️',''];evMk[v.k]=1;[map,opsmap].forEach(m=>L.marker([v.lat,v.lon],{icon:L.divIcon({html:`<div class="mk" style="background:#b91c1c">${e[0]}</div>`,className:'',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(m).bindPopup(`${e[0]} ${esc(v.text)}<br><small>${esc(v.truck)} · ${hhmm(v.ts)}</small>`))}
+  if(v.lat!=null&&!evMk[v.k]&&opsmap){const e=EVT[v.type]||['⚠️',''];evMk[v.k]=1;[map,opsmap].forEach(m=>{const mk=L.marker([v.lat,v.lon],{icon:L.divIcon({html:`<div class="mk" style="background:#b91c1c">${e[0]}</div>`,className:'',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(m).bindPopup(`${e[0]} ${esc(v.text)}<br><small>${esc(v.truck)} · ${hhmm(v.ts)}</small>`);if(v.type=='fog'){const ttl=5400e3-(Date.now()-v.ts);if(ttl<=0)mk.remove();else setTimeout(()=>mk.remove(),ttl)}})}
   if(v.truck!==TNAME&&Date.now()-v.ts<30000&&v.type!='info'&&v.type!='traffic'&&(ROLE=='driver'||['sos','crash','tow','impact','hazard'].includes(v.type))){const e=EVT[v.type]||['⚠️'];banner(e[0],'تنبيه من '+v.truck+': '+v.text,['sos','crash','impact'].includes(v.type))}});checks();renderOps()}
 /* ---------- ops dashboard ---------- */
 let fleetLoaded=false;
@@ -456,9 +458,9 @@ function exportCsv(){const rows=[['الوقت','الشاحنة','النوع','ا
  const csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='darb-events-'+new Date().toISOString().slice(0,10)+'.csv';a.click()}
 setInterval(()=>{if($('v1').classList.contains('on'))renderOps()},5000);
 /* ---------- reports, sos ---------- */
-function openSheet(){$('rgrid').innerHTML=['hazard','checkpoint','radar','closed','stopped','bump','fog','traffic'].map(k=>`<button type="button" onclick="rep('${k}')"><span class="i">${EVT[k][0]}</span>${EVT[k][1]}</button>`).join('');$('rsheet').classList.add('on')}
+function openSheet(){$('rgrid').innerHTML=['fog','hazard','checkpoint','radar','closed','stopped','bump','traffic'].map(k=>`<button type="button" onclick="rep('${k}')"><span class="i">${EVT[k][0]}</span>${k=='fog'?'ضباب هنا':EVT[k][1]}</button>`).join('');$('rsheet').classList.add('on')}
 function closeSheet(){$('rsheet').classList.remove('on')}
-function rep(k){closeSheet();pushEv(k,EVT[k][1]+' (بلاغ سائق)',true);L.marker(pos,{icon:L.divIcon({html:`<div class="mk" style="background:#b91c1c">${EVT[k][0]}</div>`,className:'',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(map);banner('✅',live?'تم تسجيل البلاغ وإبلاغ باقي السواقين':'تم تسجيل البلاغ على خريطتك بس (مش بيتبعت لحد)',false)}
+function rep(k){closeSheet();if(k=='fog'){const n=Date.now(),h=(ST.fogH||[]).filter(t=>n-t<3600e3);if(!gotFix){banner('📍','مفيش إشارة GPS دلوقتي. استنى لما الموقع يظهر وبلّغ تاني.',false,false);return}if(n-(ST.lastFog||0)<120000||h.length>=5){banner('⏳','بلّغت عن ضباب من شوية. استنى دقيقتين، والحد 5 بلاغات ضباب في الساعة.',false,false);return}ST.lastFog=n;h.push(n);ST.fogH=h;save()}pushEv(k,(k=='fog'?'ضباب هنا':EVT[k][1])+' (بلاغ سائق)',true);{const mk=L.marker(pos,{icon:L.divIcon({html:`<div class="mk" style="background:#b91c1c">${EVT[k][0]}</div>`,className:'',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(map);if(k=='fog')setTimeout(()=>mk.remove(),5400e3)}banner('✅',live?'تم تسجيل البلاغ وإبلاغ باقي السواقين':'تم تسجيل البلاغ على خريطتك بس (مش بيتبعت لحد)',false)}
 function sosLink(){return `https://www.openstreetmap.org/?mlat=${pos[0].toFixed(5)}&mlon=${pos[1].toFixed(5)}#map=16/${pos[0].toFixed(5)}/${pos[1].toFixed(5)}`}
 function sos(t,type){pushEv(type||(/ونش/.test(t)?'tow':'sos'),t,true);const n=(ST.dnum||'').replace(/\D/g,'');const msg=`🚨 ${t}\nالسائق: ${TNAME}\nالحمولة: ${ST.cargo||''}\nموقعي: ${sosLink()}`;
  if(n)window.open('https://wa.me/'+n+'?text='+encodeURIComponent(msg),'_blank');else if(!live)banner('ℹ️','سجّل رقم واتساب للطوارئ من الإعدادات علشان الرسالة تتبعت',false,false);
@@ -590,4 +592,15 @@ function instShow(){if(_sa()||ST.instNo||!$('app').classList.contains('on'))retu
  else return;
  $('inst').style.display='block'}
 setTimeout(()=>{if(/iphone|ipad|ipod/i.test(navigator.userAgent))instShow()},30000);
+
+/* ---- v15: fog helper ---- */
+let fogT=0,fogP=null,fogLvl=0,fogAt=0;
+async function fogTick(){if(demo||ROLE=='ops'||!gotFix||document.hidden||!navigator.onLine)return;const n=Date.now();if(fogP&&dist(pos,fogP)<5000&&n-fogT<600000)return;fogT=n;fogP=pos.slice();
+ try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+pos[0].toFixed(3)+'&longitude='+pos[1].toFixed(3)+'&current=visibility&timezone=auto');if(!r.ok)return;const j=await r.json(),v=j&&j.current&&+j.current.visibility;if(!isFinite(v)||v<0)return;fogShow(v)}catch(e){}}
+function fogShow(v){const bar=$('fogbar');if(v>=1000){bar.style.display='none';fogLvl=0;return}
+ const m=Math.max(50,Math.round(v/50)*50),lvl=v<500?2:1;
+ const adv=lvl==2?'ضباب كثيف، الرؤية حوالي '+m+' متر. هدّي، شغّل الأنوار المنخفضة والفلاشر، وزوّد المسافة بينك وبين اللي قدامك.':'ضباب، الرؤية حوالي '+m+' متر. هدّي وشغّل الأنوار المنخفضة وخلّي مسافة أمان.';
+ $('fogt').textContent=adv+' (بيانات طقس عامة للمنطقة، مش قياس على طريقك. متعتمدش عليها لوحدها.)';bar.style.display='flex';
+ const n=Date.now();if(lvl>fogLvl||n-fogAt>1200000){fogAt=n;banner('🌫️',adv,lvl==2)}fogLvl=lvl}
+setInterval(fogTick,60000);setTimeout(fogTick,8000);
 </script></body></html>
