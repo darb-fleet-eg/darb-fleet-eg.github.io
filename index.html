@@ -307,7 +307,8 @@ if(ROLE=='car'){ST.fleet='';ST.name='ملاكي';ST.role='car';ST.cargo='';if(!S
 function cpCopy(k){const t=k=='m'?MGR:FLEET;navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>banner('✅','تم النسخ',false,false))}
 function showCodes(){return new Promise(r=>{$('cp_m').textContent=MGR;$('cp_d').textContent=FLEET;$('codesPg').style.display='flex';$('cp_ok').onclick=()=>{$('codesPg').style.display='none';delete ST.fresh;save();r()}})}
 
-const VERN=18;
+const VERN=19;
+['tlist','elist'].forEach(id=>{const e=document.getElementById(id);if(!e)return;const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');let last='';Object.defineProperty(e,'innerHTML',{configurable:true,get(){return d.get.call(e)},set(v){if(v===last)return;last=v;d.set.call(e,v)}})});
 const hq=(o)=>JSON.stringify(o);
 async function ensureM(){try{await fetch(FB+'/dr/'+FLEET+'/m.json',{method:'PUT',body:hq(MGR)})}catch(e){}}
 async function rotateDriver(){if(ROLE!='ops'||!live)return;if(!await ask('هتغيّر كود السواقين. كل السواقين الحاليين هيتفصلوا لحد ما يدخلوا الكود الجديد. متأكد؟'))return;
@@ -465,7 +466,7 @@ function renderOps(){if(!$('v1').classList.contains('on')&&!opsmap)return;const 
 document.addEventListener('click',e=>{const w=e.target.closest('[data-ws]');if(w){e.stopPropagation();wsOpen(w.dataset.ws);return}const t=e.target.closest('.tr[data-n]');if(t){focusT(t.dataset.n);return}const v=e.target.closest('.ev[data-i]');if(v&&events[v.dataset.i]&&events[v.dataset.i].lat!=null&&opsmap)opsmap.flyTo([events[v.dataset.i].lat,events[v.dataset.i].lon],16)});
 function focusT(n){const t=trucks[n];if(t&&opsmap)opsmap.flyTo([t.lat,t.lon],15)}
 function exportCsv(){const rows=[['الوقت','الشاحنة','النوع','التفاصيل','lat','lon']].concat(Object.values(events).sort((a,b)=>a.ts-b.ts).map(v=>[new Date(v.ts).toISOString(),v.truck,(EVT[v.type]||['',v.type])[1],v.text,v.lat==null?'':v.lat,v.lon==null?'':v.lon]));
- const csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='darb-events-'+new Date().toISOString().slice(0,10)+'.csv';a.click()}
+ const csv='\ufeff'+rows.map(r=>r.map(x=>{let t=String(x);if(/^[=+\-@\t\r]/.test(t)&&isNaN(+t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'}).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='darb-events-'+new Date().toISOString().slice(0,10)+'.csv';a.click()}
 setInterval(()=>{if($('v1').classList.contains('on'))renderOps()},5000);
 /* ---------- reports, sos ---------- */
 function openSheet(){$('rgrid').innerHTML=['fog','hazard','checkpoint','radar','closed','stopped','bump','traffic'].map(k=>`<button type="button" onclick="rep('${k}')"><span class="i">${EVT[k][0]}</span>${k=='fog'?'ضباب هنا':EVT[k][1]}</button>`).join('');$('rsheet').classList.add('on')}
