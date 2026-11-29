@@ -320,7 +320,7 @@ if(ROLE=='car'){ST.fleet='';ST.name='ملاكي';ST.role='car';ST.cargo='';if(!S
 function cpCopy(k){const t=k=='m'?MGR:FLEET;navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>banner('✅','تم النسخ',false,false))}
 function showCodes(){return new Promise(r=>{$('cp_m').textContent=MGR;$('cp_d').textContent=FLEET;$('codesPg').style.display='flex';$('cp_ok').onclick=()=>{$('codesPg').style.display='none';delete ST.fresh;save();r()}})}
 
-const VERN=22;
+const VERN=23;
 ['tlist','elist','rlist'].forEach(id=>{const e=document.getElementById(id);if(!e)return;const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');let last='';Object.defineProperty(e,'innerHTML',{configurable:true,get(){return d.get.call(e)},set(v){if(v===last)return;last=v;d.set.call(e,v)}})});
 const hq=(o)=>JSON.stringify(o);
 async function ensureM(){try{await fetch(FB+'/dr/'+FLEET+'/m.json',{method:'PUT',body:hq(MGR)})}catch(e){}}
@@ -525,6 +525,7 @@ function motionAsk(){try{DeviceMotionEvent.requestPermission().then(r=>{if(r=='g
 function motionInit(gesture){if(typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission){if(gesture)motionAsk();else $('cM').style.display='inline-flex'}else motionGo()}
 async function wakeLock(){try{if(!ST.wakeOff)await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeLock()});
+let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return}const g=hidAt?Date.now()-hidAt:0;hidAt=0;if(g<45000||ROLE=='ops'||demo||!gotFix)return;const m=Math.round(g/60000);banner('⚠️','الشاشة كانت مقفولة أو التطبيق في الخلفية'+(m<=1?' حوالي دقيقة':m==2?' حوالي دقيقتين':' حوالي '+m+(m<=10?' دقايق':' دقيقة'))+'. في الوقت ده التتبع والتنبيهات كانوا واقفين. سيب الشاشة شغالة وإنت ماشي.',true,false)});
 function update(p,s,h){lastFixT=Date.now();const first=!gotFix;gotFix=true;GPSERR=false;if(s>10)lastMove=Date.now();pos=p;speed=Math.max(0,s);if(h!=null&&!isNaN(h)&&s>3)heading=h;meM.setLatLng(p);if(followMe)map.setView(p,first?15:map.getZoom(),{animate:!first});$('gdot').className='dot ok';$('gtxt').textContent='GPS';checks();speedEvents(speed);pushPos();loadCell();roadLimit();ttCycle()}
 function startGPS0(){if(!navigator.geolocation){banner('📍','الجهاز مش بيدعم GPS',true,false);return}
  if(wid!=null)navigator.geolocation.clearWatch(wid);GPSERR=false;
