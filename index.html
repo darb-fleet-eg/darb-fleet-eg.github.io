@@ -320,7 +320,7 @@ if(ROLE=='car'){ST.fleet='';ST.name='ملاكي';ST.role='car';ST.cargo='';if(!S
 function cpCopy(k){const t=k=='m'?MGR:FLEET;navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>banner('✅','تم النسخ',false,false))}
 function showCodes(){return new Promise(r=>{$('cp_m').textContent=MGR;$('cp_d').textContent=FLEET;$('codesPg').style.display='flex';$('cp_ok').onclick=()=>{$('codesPg').style.display='none';delete ST.fresh;save();r()}})}
 
-const VERN=21;
+const VERN=22;
 ['tlist','elist','rlist'].forEach(id=>{const e=document.getElementById(id);if(!e)return;const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');let last='';Object.defineProperty(e,'innerHTML',{configurable:true,get(){return d.get.call(e)},set(v){if(v===last)return;last=v;d.set.call(e,v)}})});
 const hq=(o)=>JSON.stringify(o);
 async function ensureM(){try{await fetch(FB+'/dr/'+FLEET+'/m.json',{method:'PUT',body:hq(MGR)})}catch(e){}}
@@ -471,7 +471,7 @@ let docs={},remDone=false;
 const RK=[['l','الترخيص'],['i','الفحص الفني'],['n','التأمين'],['o','تغيير الزيت'],['t','الكاوتشات']];
 function dOk(s){if(typeof s!='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return null;const a=s.split('-').map(Number),u=Date.UTC(a[0],a[1]-1,a[2]),D=new Date(u);if(a[0]<2000||a[0]>2100||D.getUTCMonth()!=a[1]-1||D.getUTCDate()!=a[2])return null;return u}
 function dLeft(s){const u=dOk(s);if(u==null)return null;const n=new Date();return Math.round((u-Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)}
-function remTxt(d){return d<0?'متأخر '+(-d)+(-d<=10&&-d>2?' أيام':' يوم'):d==0?'ينتهي النهارده':d==1?'باقي يوم واحد':d==2?'باقي يومين':'باقي '+d+(d<=10?' أيام':' يوم')}
+function remTxt(d){return d<0?(d==-1?'متأخر يوم واحد':d==-2?'متأخر يومين':'متأخر '+(-d)+(-d<=10?' أيام':' يوم')):d==0?'ينتهي النهارده':d==1?'باقي يوم واحد':d==2?'باقي يومين':'باقي '+d+(d<=10?' أيام':' يوم')}
 function remList(){const out=[];Object.entries(docs&&typeof docs=='object'?docs:{}).forEach(([tn,o])=>{if(!o||typeof o!='object')return;RK.forEach(([k,lb])=>{const d=dLeft(o[k]);if(d==null||d>30)return;out.push({tn,lb,d,s:o[k]})})});return out.sort((a,b)=>a.d-b.d)}
 function syncDocs(){if(live){docs={};Object.entries(trucks||{}).forEach(([k,t])=>{if(t&&typeof t=='object'&&t.dx&&typeof t.dx=='object')docs[k]=t.dx})}else docs=ST.docs&&typeof ST.docs=='object'?ST.docs:{}}
 function renderRem(){const el=$('rlist');if(!el)return;syncDocs();
