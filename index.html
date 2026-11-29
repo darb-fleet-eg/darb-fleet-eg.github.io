@@ -120,6 +120,13 @@ nav button.on{color:var(--gr)}
 .btn{min-height:46px}.btn.sm{min-height:42px}
 .chip,nav button,.seg button{min-height:40px}
 body{touch-action:manipulation}
+/* v21: clear white, thicker text everywhere */
+:root{--mu:#fff;--tx:#fff}
+html,body{font-weight:600}
+.full p.t,.t,small,label,.empty,.sh,.pill,.sign.none,[style*="var(--mu)"]{color:#fff;font-weight:700}
+.tr .sp2 small{font-weight:700}
+input::placeholder,textarea::placeholder{color:#e2e8f0;opacity:1}
+.btn.sec,.chip,#n0,#n1,#n2{font-weight:700}
 </style></head><body>
 
 <div class="full" id="splash"><img src="icon-512.png" alt=""><h1>درب</h1><p>سلامة وتتبع الشاحنات</p></div>
@@ -313,7 +320,7 @@ if(ROLE=='car'){ST.fleet='';ST.name='ملاكي';ST.role='car';ST.cargo='';if(!S
 function cpCopy(k){const t=k=='m'?MGR:FLEET;navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>banner('✅','تم النسخ',false,false))}
 function showCodes(){return new Promise(r=>{$('cp_m').textContent=MGR;$('cp_d').textContent=FLEET;$('codesPg').style.display='flex';$('cp_ok').onclick=()=>{$('codesPg').style.display='none';delete ST.fresh;save();r()}})}
 
-const VERN=20;
+const VERN=21;
 ['tlist','elist','rlist'].forEach(id=>{const e=document.getElementById(id);if(!e)return;const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');let last='';Object.defineProperty(e,'innerHTML',{configurable:true,get(){return d.get.call(e)},set(v){if(v===last)return;last=v;d.set.call(e,v)}})});
 const hq=(o)=>JSON.stringify(o);
 async function ensureM(){try{await fetch(FB+'/dr/'+FLEET+'/m.json',{method:'PUT',body:hq(MGR)})}catch(e){}}
