@@ -307,7 +307,7 @@ if(ROLE=='car'){ST.fleet='';ST.name='ملاكي';ST.role='car';ST.cargo='';if(!S
 function cpCopy(k){const t=k=='m'?MGR:FLEET;navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>banner('✅','تم النسخ',false,false))}
 function showCodes(){return new Promise(r=>{$('cp_m').textContent=MGR;$('cp_d').textContent=FLEET;$('codesPg').style.display='flex';$('cp_ok').onclick=()=>{$('codesPg').style.display='none';delete ST.fresh;save();r()}})}
 
-const VERN=13;
+const VERN=18;
 const hq=(o)=>JSON.stringify(o);
 async function ensureM(){try{await fetch(FB+'/dr/'+FLEET+'/m.json',{method:'PUT',body:hq(MGR)})}catch(e){}}
 async function rotateDriver(){if(ROLE!='ops'||!live)return;if(!await ask('هتغيّر كود السواقين. كل السواقين الحاليين هيتفصلوا لحد ما يدخلوا الكود الجديد. متأكد؟'))return;
