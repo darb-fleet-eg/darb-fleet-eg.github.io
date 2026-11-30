@@ -214,6 +214,7 @@ input::placeholder,textarea::placeholder{color:#e2e8f0;opacity:1}
 <div id="crash" role="alertdialog" aria-modal="true" aria-label="اتحس بصدمة قوية"><div style="font-size:26px;font-weight:800">اتحس بصدمة قوية</div><div class="n" id="cn">15</div><div style="font-size:17px">لو مش بخير مش محتاج تعمل حاجة، هنبلّغ غرفة العمليات تلقائيًا.</div><button type="button" onclick="crashOk()">أنا بخير</button></div>
 
 <div class="sheet" id="esheet" role="dialog" aria-modal="true" aria-label="أرقام الطوارئ" onclick="if(event.target==this)closeE()"><div><h3>🆘 أرقام الطوارئ</h3><div id="egrid"></div><div id="eloc" style="font-size:14px;margin:12px 0 8px;line-height:1.8;direction:rtl"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" onclick="closeE();sos('طوارئ: السائق محتاج مساعدة فورية')">📍 ابعت موقعي</button><button type="button" class="btn sm sec" onclick="copyLoc()">📋 انسخ موقعي</button><button type="button" class="btn sm sec" onclick="closeE()">إغلاق</button></div><p style="font-size:12px;color:var(--mu);line-height:1.8;margin:10px 0 0">الأرقام دي مكالمة عادية بتشتغل من غير إنترنت. "ابعت موقعي" بيجهّز رسالة واتساب لرقم الطوارئ اللي سجلته في الإعدادات وبيبلّغ غرفة العمليات لو إنت في أسطول (محتاج نت). الضغط المطوّل على زرار طوارئ بيعمل نفس الإرسال بسرعة. التطبيق مبيتصلش بحد لوحده.</p></div></div>
+<div class="sheet" id="tsheet" role="dialog" aria-modal="true" aria-label="الرحلة وساعات القيادة" onclick="if(event.target==this)closeT()"><div id="tbody"></div></div>
 <div class="sheet" id="rsheet" role="dialog" aria-modal="true" aria-label="بلّغ عن حاجة على الطريق" onclick="if(event.target==this)closeSheet()"><div><h3>بلّغ عن حاجة على الطريق</h3><div class="grid" id="rgrid"></div></div></div>
 
 <div id="app">
@@ -226,7 +227,7 @@ input::placeholder,textarea::placeholder{color:#e2e8f0;opacity:1}
    <div class="card nxt"><small id="nl">قدامك</small><div class="v" id="nv">الطريق خالي</div><div class="s" id="ns">مفيش رادار أو نقطة قريبة</div></div>
   </div>
   <div id="mapbox"><div id="map"></div><div class="mapload" id="mapload">بنحمّل الخريطة...</div>
-   <div class="layers"><button type="button" class="chip" data-l="T" onclick="lay('T')">🚦 الزحمة</button><button type="button" class="chip on" data-l="C" onclick="lay('C')">📷 رادارات</button><button type="button" class="chip on" data-l="K" onclick="lay('K')">🛑 تفتيش</button><button type="button" class="chip" data-l="B" onclick="lay('B')">💰 بوابات</button><button type="button" class="chip" id="cM" style="display:none;border-color:var(--or)" onclick="motionAsk()">📳 فعّل حساس الصدمات</button></div>
+   <div class="layers"><button type="button" class="chip" data-l="T" onclick="lay('T')">🚦 الزحمة</button><button type="button" class="chip on" data-l="C" onclick="lay('C')">📷 رادارات</button><button type="button" class="chip on" data-l="K" onclick="lay('K')">🛑 تفتيش</button><button type="button" class="chip" data-l="B" onclick="lay('B')">💰 بوابات</button><button type="button" class="chip" onclick="openT()">🧭 رحلة</button><button type="button" class="chip" id="cM" style="display:none;border-color:var(--or)" onclick="motionAsk()">📳 فعّل حساس الصدمات</button></div>
    <button type="button" class="recenter" onclick="recenter()" aria-label="توسيط الخريطة على موقعك">⌖</button></div>
   <div class="pill" id="tfbar" style="margin:8px 12px 0;justify-content:center;border-radius:12px;background:var(--p2)"><span>🚦</span><span id="tf">حالة الطريق: بنجهزها...</span></div>
   <div class="pill" id="fogbar" style="display:none;margin:6px 12px 0;border-radius:12px;background:#334155;line-height:1.7;align-items:flex-start"><span>🌫️</span><span id="fogt"></span></div>
@@ -282,7 +283,7 @@ function save(){try{localStorage.darb=JSON.stringify(ST)}catch(e){}}
 let MGR='',GPSERR=false,wid=null,trucksOn=false,lastMove=0,trails={},trailL={},DID=(ST.did||(ST.did=Math.random().toString(36).slice(2,10))),map,opsmap,meM,pos=[30.0444,31.2357],speed=0,heading=null,gotFix=false,FLEET='',TNAME='',ROLE='driver',live=false,demo=false;
 let trucks={},events={},truckMk={},evMk={},seenEv={},lastPush=0,prevSp=null,prevT=0,lastMot=0,lastAlert={},followMe=true;
 const LAY={T:false,C:true,K:true,B:false},layG={};
-const EVT={sos:['🆘','طوارئ'],brake:['🛑','فرملة عنيفة'],accel:['⚡','تسارع عنيف'],impact:['💥','صدمة'],motion:['〰️','حركة عنيفة'],hazard:['⚠️','بلاغ خطر'],traffic:['🚦','زحمة'],info:['ℹ️','معلومة'],crash:['🆘','صدمة بدون رد'],tow:['🛠️','طلب ونش'],checkpoint:['🛑','كمين / تفتيش'],radar:['📷','رادار متحرك'],closed:['⛔','طريق مغلق'],stopped:['🚧','مركبة واقفة'],bump:['〰️','مطب / حفرة'],fog:['🌫️','ضباب / رؤية سيئة']};
+const EVT={sos:['🆘','طوارئ'],brake:['🛑','فرملة عنيفة'],accel:['⚡','تسارع عنيف'],impact:['💥','صدمة'],motion:['〰️','حركة عنيفة'],hazard:['⚠️','بلاغ خطر'],traffic:['🚦','زحمة'],info:['ℹ️','معلومة'],crash:['🆘','صدمة بدون رد'],tow:['🛠️','طلب ونش'],checkpoint:['🛑','كمين / تفتيش'],radar:['📷','رادار متحرك'],closed:['⛔','طريق مغلق'],stopped:['🚧','مركبة واقفة'],bump:['〰️','مطب / حفرة'],fog:['🌫️','ضباب / رؤية سيئة'],rest:['😴','محتاج راحة'],offroute:['↩️','خرج عن المسار']};
 /* ---------- helpers ---------- */
 const hhmm=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 const ago=t=>{const s=Math.max(0,(Date.now()-t)/1000|0);return s<60?s+' ث':s<3600?(s/60|0)+' د':(s/3600|0)+' س'};
@@ -323,7 +324,7 @@ if(ROLE=='car'){ST.fleet='';ST.name='ملاكي';ST.role='car';ST.cargo='';if(!S
 function cpCopy(k){const t=k=='m'?MGR:FLEET;navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>banner('✅','تم النسخ',false,false))}
 function showCodes(){return new Promise(r=>{$('cp_m').textContent=MGR;$('cp_d').textContent=FLEET;$('codesPg').style.display='flex';$('cp_ok').onclick=()=>{$('codesPg').style.display='none';delete ST.fresh;save();r()}})}
 
-const VERN=29;
+const VERN=30;
 ['tlist','elist','rlist'].forEach(id=>{const e=document.getElementById(id);if(!e)return;const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');let last='';Object.defineProperty(e,'innerHTML',{configurable:true,get(){return d.get.call(e)},set(v){if(v===last)return;last=v;d.set.call(e,v)}})});
 const hq=(o)=>JSON.stringify(o);
 async function ensureM(){try{await fetch(FB+'/dr/'+FLEET+'/m.json',{method:'PUT',body:hq(MGR)})}catch(e){}}
@@ -455,7 +456,7 @@ function fbPatch(p,o){return fetch(FB+p+'.json',{method:'PATCH',body:JSON.string
 function fbPost(p,o){return fetch(FB+p+'.json',{method:'POST',body:JSON.stringify(o)}).catch(()=>{})}
 let battery=null;try{navigator.getBattery&&navigator.getBattery().then(b=>{battery=b})}catch(e){}
 function pushPos(force){if(!live||ROLE!='driver'||!gotFix)return;const n=Date.now(),gap=speed>3?5000:20000;if(!force&&n-lastPush<gap)return;lastPush=n;
- denyChk(fbPatch('/f2/'+FLEET+'/trucks/'+encodeURIComponent(TNAME),{lat:+pos[0].toFixed(6),lon:+pos[1].toFixed(6),speed:Math.round(speed),hd:heading==null?null:Math.round(heading),cargo:ST.cargo||'',cap:ST.cap||70,did:DID,over:speed>effLimit()+3,bat:battery?Math.round(battery.level*100):null,ts:n}))}
+ denyChk(fbPatch('/f2/'+FLEET+'/trucks/'+encodeURIComponent(TNAME),{lat:+pos[0].toFixed(6),lon:+pos[1].toFixed(6),speed:Math.round(speed),hd:heading==null?null:Math.round(heading),cargo:ST.cargo||'',cap:ST.cap||70,did:DID,over:speed>effLimit()+3,rd:restMin(),tr:tripBrief(),bat:battery?Math.round(battery.level*100):null,ts:n}))}
 let denied=0;function denyChk(pr){pr.then(r=>{if(r&&r.status==401&&!denied){denied=1;banner('⛔','اتغيّر كود السواقين أو اتوقف وصول جهازك للأسطول. اطلب الكود الجديد من مديرك ثم ادخله من الإعدادات.',true)}})}
 function pushEv(type,text,withPos){if(!live)return;const o={ts:Date.now(),type,truck:TNAME,text};if(withPos&&gotFix){o.lat=pos[0];o.lon=pos[1]}fbQ('/f2/'+FLEET+'/events',o)}
 function setPath(obj,path,val){const p=path.split('/').filter(Boolean);if(!p.length)return val==null?{}:val;let o=obj;for(let i=0;i<p.length-1;i++){if(typeof o[p[i]]!='object'||o[p[i]]==null)o[p[i]]={};o=o[p[i]]}if(val==null)delete o[p[p.length-1]];else o[p[p.length-1]]=val;return obj}
@@ -497,7 +498,7 @@ function renderOps(){if(!$('v1').classList.contains('on')&&!opsmap)return;const 
  const on=rows.filter(r=>r.online),sp=on.filter(r=>r.t.over),evs=Object.values(events).sort((a,b)=>b.ts-a.ts),day=new Date();day.setHours(0,0,0,0);
  $('k1').textContent=on.length;$('k2').textContent=sp.length;$('k3').textContent=evs.filter(e=>e.ts>=day&&e.type!='info').length;$('k4').textContent=on.length?Math.round(on.reduce((s,r)=>s+(r.t.speed||0),0)/on.length):'--';
  $('fcode').textContent=live?'أسطول: '+FLEET.slice(0,4)+'••••'+FLEET.slice(-3):'وضع تجربة';
- $('tlist').innerHTML=(live&&!fleetLoaded)?'<div class="skl"></div><div class="skl"></div><div class="skl"></div>':rows.length?rows.map(r=>{const st=!r.online?['t-off','غير متصل']:r.t.over?['t-bad','سرعة زيادة']:['t-ok','طبيعي'];return `<div class="card tr" data-n="${esc(r.n)}"><div class="av">🚛</div><div class="m"><b>${esc(r.n)}</b><small>${esc(r.t.cargo||'')}${r.t.bat!=null?' · 🔋'+r.t.bat+'%':''} · آخر إشارة منذ ${ago(r.t.ts)}</small></div><div class="sp2">${r.t.speed||0}<small>كم/س</small></div><span class="tag ${st[0]}">${st[1]}</span>${wsNeed(r)?`<button type="button" class="chip" data-ws="t:${esc(r.n)}" style="pointer-events:auto;font-size:13px;flex:none">🛠 ورش</button>`:''}</div>`}).join(''):`<div class="empty">${live?'🚛 مفيش شاحنات متصلة حاليًا.<br>خلّي السواقين يفتحوا التطبيق ويدخلوا بنفس كود الأسطول.':'وضع تجربة: ادخل بكود أسطول علشان تشوف شاحناتك.'}</div>`;
+ $('tlist').innerHTML=(live&&!fleetLoaded)?'<div class="skl"></div><div class="skl"></div><div class="skl"></div>':rows.length?rows.map(r=>{const st=!r.online?['t-off','غير متصل']:r.t.over?['t-bad','سرعة زيادة']:(+r.t.rd>=REST.LIM?['t-bad','محتاج راحة']:['t-ok','طبيعي']);return `<div class="card tr" data-n="${esc(r.n)}"><div class="av">🚛</div><div class="m"><b>${esc(r.n)}</b><small>${esc(r.t.cargo||'')}${r.t.bat!=null?' · 🔋'+r.t.bat+'%':''} · آخر إشارة منذ ${ago(r.t.ts)}</small>${opsX(r.t)}</div><div class="sp2">${r.t.speed||0}<small>كم/س</small></div><span class="tag ${st[0]}">${st[1]}</span>${wsNeed(r)?`<button type="button" class="chip" data-ws="t:${esc(r.n)}" style="pointer-events:auto;font-size:13px;flex:none">🛠 ورش</button>`:''}</div>`}).join(''):`<div class="empty">${live?'🚛 مفيش شاحنات متصلة حاليًا.<br>خلّي السواقين يفتحوا التطبيق ويدخلوا بنفس كود الأسطول.':'وضع تجربة: ادخل بكود أسطول علشان تشوف شاحناتك.'}</div>`;
  $('elist').innerHTML=evs.length?evs.slice(0,25).map(v=>{const e=EVT[v.type]||['⚠️',''];return `<div class="ev" data-i="${v.k}" style="${v.lat!=null?'cursor:pointer':''}"><span class="ei">${e[0]}</span><div><b>${esc(v.truck)}</b>: ${esc(v.text)}<small>${hhmm(v.ts)} · منذ ${ago(v.ts)}</small></div>${v.lat!=null&&['tow','sos','crash','impact'].includes(v.type)?`<button type="button" class="chip" data-ws="e:${v.k}" style="pointer-events:auto;font-size:13px;flex:none">🛠 ورش</button>`:''}</div>`}).join(''):'<div class="empty">📋 مفيش أحداث لسه.</div>';
  renderRem();if(!opsmap)return;const seen={};rows.forEach(r=>{const t=r.t,ll=[t.lat,t.lon],cls=!r.online?'stale':t.over?'over':'';seen[r.n]=1;const ic=L.divIcon({html:`<div class="mk tk ${cls}">🚛</div><div class="lab">${esc(r.n)} · ${t.speed||0}</div>`,className:'',iconSize:[34,34],iconAnchor:[17,17]});if(!truckMk[r.n])truckMk[r.n]=L.marker(ll,{icon:ic}).addTo(opsmap);else{truckMk[r.n].setLatLng(ll);truckMk[r.n].setIcon(ic)}});
  Object.keys(truckMk).forEach(k=>{if(!seen[k]){truckMk[k].remove();delete truckMk[k]}});
@@ -535,7 +536,7 @@ function motionInit(gesture){if(typeof DeviceMotionEvent!=='undefined'&&DeviceMo
 async function wakeLock(){try{if(!ST.wakeOff)await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeLock()});
 let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return}const g=hidAt?Date.now()-hidAt:0;hidAt=0;if(g<45000||ROLE=='ops'||demo||!gotFix)return;const m=Math.round(g/60000);banner('⚠️','الشاشة كانت مقفولة أو التطبيق في الخلفية'+(m<=1?' حوالي دقيقة':m==2?' حوالي دقيقتين':' حوالي '+m+(m<=10?' دقايق':' دقيقة'))+'. في الوقت ده التتبع والتنبيهات كانوا واقفين. سيب الشاشة شغالة وإنت ماشي.',true,false)});
-function update(p,s,h){lastFixT=Date.now();const first=!gotFix;gotFix=true;GPSERR=false;if(s>10)lastMove=Date.now();pos=p;speed=Math.max(0,s);if(h!=null&&!isNaN(h)&&s>3)heading=h;meM.setLatLng(p);if(followMe)map.setView(p,first?15:map.getZoom(),{animate:!first});$('gdot').className='dot ok';$('gtxt').textContent='GPS';checks();speedEvents(speed);pushPos();loadCell();roadLimit();ttCycle()}
+function update(p,s,h){lastFixT=Date.now();const first=!gotFix;gotFix=true;GPSERR=false;if(s>10)lastMove=Date.now();pos=p;speed=Math.max(0,s);if(h!=null&&!isNaN(h)&&s>3)heading=h;meM.setLatLng(p);if(followMe)map.setView(p,first?15:map.getZoom(),{animate:!first});$('gdot').className='dot ok';$('gtxt').textContent='GPS';checks();speedEvents(speed);pushPos();restTick();tripTick();loadCell();roadLimit();ttCycle()}
 function startGPS0(){if(!navigator.geolocation){banner('📍','الجهاز مش بيدعم GPS',true,false);return}
  if(wid!=null)navigator.geolocation.clearWatch(wid);GPSERR=false;
  $('gdot').className='dot warn';$('gtxt').textContent='بدور على GPS';
@@ -687,6 +688,72 @@ async function wxTick(){if(wxBusy||demo||ROLE=='ops'||!gotFix||document.hidden)r
   wxOk=Date.now();wxShow(wxEval(om,mn,Object.values(events),pos,Date.now())||[],Date.now())}catch(e){}finally{wxBusy=0}}
 setInterval(wxTick,60000);setTimeout(wxTick,8000);
 
+/* ---- v30: driving time and rest, trip, route deviation (advisory only) ---- */
+const REST={WARN:240,LIM:270,BRK:30},TRIP_DEV=400,TR={busy:0,res:[],lp:null,cum:null,cumFor:0,devT:0};
+const fmtHM=ms=>{const m=Math.max(0,Math.floor(ms/60000));return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' س'};
+function R_(){return ST.rest||(ST.rest={d:0,t:0,sa:0,p:null,day:'',dd:0,w:0,lb:0,ra:0,sv:0})}
+function restMin(){return Math.round(R_().d/60000)}
+function restTick(){if(demo)return;const R=R_(),n=Date.now(),td=new Date(n).toDateString();
+ if(R.day!==td){R.day=td;R.dd=0}
+ if(!R.t){R.t=n;R.p=pos.slice();R.sa=speed>=5?0:n;save();return}
+ const dt=n-R.t;
+ if(dt>1200000){const moved=R.p?dist(R.p,pos):0;if(moved<3000&&dt>=REST.BRK*60000&&R.d>0){R.d=0;R.w=0;R.lb=n}R.t=n;R.p=pos.slice();R.sa=speed>=5?0:n;save();return}
+ R.t=n;R.p=pos.slice();
+ if(speed>=5){R.sa=0;const a=Math.min(dt,15000);R.d+=a;R.dd+=a}
+ else{if(!R.sa)R.sa=n;if(n-R.sa>=REST.BRK*60000&&R.d>0){R.d=0;R.w=0;R.lb=n}}
+ const m=R.d/60000;
+ if(m>=REST.LIM){if(R.w<2){R.w=2;R.ra=n;banner('😴','قدت '+fmtHM(R.d)+' متواصلة. خد راحة '+REST.BRK+' دقيقة على الأقل في مكان آمن.',true);pushEv('rest','قاد '+fmtHM(R.d)+' متواصلة من غير راحة',true)}else if(n-R.ra>1200000){R.ra=n;banner('😴','لسه بتقود من '+fmtHM(R.d)+' من غير راحة. خد راحة في أقرب مكان آمن.',true)}}
+ else if(m>=REST.WARN&&R.w<1){R.w=1;banner('⏱️','قدت '+fmtHM(R.d)+' متواصلة. جهّز نفسك لراحة قريب في مكان آمن.',false)}
+ if(n-R.sv>10000){R.sv=n;save()}}
+function xy(p,l0){return[p[1]*111320*Math.cos(l0*Math.PI/180),p[0]*110540]}
+function segD(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let u=L?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L:0;u=Math.max(0,Math.min(1,u));return[Math.hypot(p[0]-a[0]-u*dx,p[1]-a[1]-u*dy),u]}
+function simp(pts,tol){if(pts.length<3)return pts;const l0=pts[0][0],q=pts.map(p=>xy(p,l0)),keep=new Uint8Array(pts.length);keep[0]=keep[pts.length-1]=1;const st=[[0,pts.length-1]];while(st.length){const[i,j]=st.pop();let m=0,k=-1;for(let x=i+1;x<j;x++){const d=segD(q[x],q[i],q[j])[0];if(d>m){m=d;k=x}}if(m>tol&&k>0){keep[k]=1;st.push([i,k],[k,j])}}return pts.filter((_,i)=>keep[i])}
+function tripA(){return ST.trip&&ST.trip.on?ST.trip:null}
+function routeCum(t){if(TR.cum&&TR.cumFor===t.s)return TR.cum;const c=[0];for(let i=1;i<t.rt.length;i++)c.push(c[i-1]+dist(t.rt[i-1],t.rt[i]));TR.cum=c;TR.cumFor=t.s;return c}
+function routePos(t){const rt=t.rt,cu=routeCum(t),P=xy(pos,pos[0]);let best=1e12,bi=0,bu=0;for(let i=0;i<rt.length-1;i++){const r=segD(P,xy(rt[i],pos[0]),xy(rt[i+1],pos[0]));if(r[0]<best){best=r[0];bi=i;bu=r[1]}}return{off:best,rem:Math.max(0,cu[cu.length-1]-(cu[bi]+bu*(cu[bi+1]-cu[bi])))}}
+function tripBrief(){const t=tripA();if(!t)return null;const rem=t.pr!=null?t.pr:t.rd;return{dn:String(t.dn||'').slice(0,40),rem:rem?Math.round(rem/100)/10:null,s:t.s}}
+function tripTick(){const t=tripA();if(!t||!gotFix)return;const n=Date.now();
+ if(TR.lp){const d=dist(TR.lp,pos);if(d>3&&d<500)t.dr=(t.dr||0)+d}TR.lp=pos.slice();
+ if(dist(pos,t.dl)<300&&n-t.s>60000){tripEnd(true);return}
+ if(!t.rt||t.rt.length<2)return;
+ const r=routePos(t);t.pr=r.rem;
+ if(r.off>TRIP_DEV){if(speed>=15){if(!TR.devT)TR.devT=n;if(n-TR.devT>=45000&&cool('dev',600000)){t.off=(t.off||0)+1;banner('↩️','خرجت عن المسار المحدد بحوالي '+fmtD(r.off)+'. لو ده مقصود افتح "رحلة" واختار "احسب مسار جديد".',true);pushEv('offroute','خرج عن مسار الرحلة بحوالي '+fmtD(r.off)+' (إلى '+t.dn+')',true)}}}
+ else TR.devT=0;
+ if(n-(t.sv||0)>15000){t.sv=n;save()}}
+function tripEnd(arr){const t=tripA();if(!t)return;const rec={dn:t.dn,s:t.s,e:Date.now(),dr:Math.round((t.dr||0)/100)/10,ok:arr?1:0,off:t.off||0};(ST.tl=ST.tl||[]).unshift(rec);ST.tl=ST.tl.slice(0,10);ST.trip=null;TR.cum=null;TR.devT=0;TR.lp=null;save();
+ pushEv('info',(arr?'✅ وصل إلى ':'🧭 أنهى الرحلة إلى ')+t.dn+' (قاد حوالي '+rec.dr+' كم)',true);if(arr)banner('✅','وصلت لـ'+t.dn+'. الرحلة اتسجلت.',false);if(live&&ROLE=='driver')pushPos(true);if($('tsheet').classList.contains('on'))tRender()}
+async function tSearch(){const q=$('tdest').value.trim().slice(0,80);if(!q){$('tmsg').textContent='اكتب اسم المكان الأول.';return}if(!navigator.onLine){$('tmsg').textContent='محتاج نت علشان تدور على مكان.';return}
+ $('tmsg').textContent='⏳ بندوّر...';$('tres').innerHTML='';
+ try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),10000);const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=eg&accept-language=ar&q='+encodeURIComponent(q),{signal:c.signal});clearTimeout(tm);if(!r.ok)throw 1;const j=await r.json();
+  TR.res=(j||[]).map(x=>({n:String(x.name||x.display_name||'').slice(0,40)||String(x.display_name).split(',')[0],full:String(x.display_name||'').slice(0,90),la:+x.lat,lo:+x.lon})).filter(x=>isFinite(x.la)&&isFinite(x.lo));
+  $('tmsg').textContent=TR.res.length?'اختار الوجهة:':'مفيش نتيجة. جرب اسم تاني أو اسم المدينة.';
+  $('tres').innerHTML=TR.res.map((x,i)=>`<button type="button" class="btn sm sec" style="display:block;width:100%;text-align:right;margin:6px 0;white-space:normal" onclick="tripStart(${i})">${esc(x.full)}</button>`).join('')}
+ catch(e){$('tmsg').textContent='معرفناش ندوّر دلوقتي. جرب تاني.'}}
+async function tripStart(i){const r=TR.res[i];if(!r||TR.busy)return;if(!gotFix){$('tmsg').textContent='مفيش إشارة GPS دلوقتي. استنى لما الموقع يظهر وجرب تاني.';return}
+ TR.busy=1;$('tmsg').textContent='⏳ بنحسب المسار...';const a=pos.slice(),b=[r.la,r.lo];let rt=null,rd=0,du=0;
+ try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),12000);const j=await (await fetch('https://router.project-osrm.org/route/v1/driving/'+a[1].toFixed(5)+','+a[0].toFixed(5)+';'+b[1].toFixed(5)+','+b[0].toFixed(5)+'?overview=full&geometries=geojson',{signal:c.signal})).json();clearTimeout(tm);
+  if(j.code=='Ok'&&j.routes&&j.routes[0]){rt=simp(j.routes[0].geometry.coordinates.map(p=>[+(+p[1]).toFixed(5),+(+p[0]).toFixed(5)]),35);rd=j.routes[0].distance;du=j.routes[0].duration}}catch(e){}
+ TR.busy=0;ST.trip={on:1,dn:r.n,dl:b,s:Date.now(),sp:a,rt,rd,du,dr:0,off:0,pr:rd||null};TR.cum=null;TR.lp=null;TR.devT=0;save();
+ pushEv('info','🧭 بدأ رحلة إلى '+r.n+(rd?' (حوالي '+fmtD(rd)+')':''),true);if(live&&ROLE=='driver')pushPos(true);tRender();
+ banner('🧭',rt?'بدأت الرحلة إلى '+r.n+'. هنبهك لو خرجت عن المسار.':'بدأت الرحلة إلى '+r.n+'. معرفناش نحسب المسار، فمفيش تنبيه خروج عن المسار.',false,false)}
+async function tripReroute(){const t=tripA();if(!t||TR.busy)return;if(!gotFix||!navigator.onLine){$('tmsg').textContent='محتاج GPS ونت علشان تحسب مسار جديد.';return}
+ TR.busy=1;$('tmsg').textContent='⏳ بنحسب مسار جديد...';const a=pos.slice(),b=t.dl;let ok=0;
+ try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),12000);const j=await (await fetch('https://router.project-osrm.org/route/v1/driving/'+a[1].toFixed(5)+','+a[0].toFixed(5)+';'+b[1].toFixed(5)+','+b[0].toFixed(5)+'?overview=full&geometries=geojson',{signal:c.signal})).json();clearTimeout(tm);
+  if(j.code=='Ok'&&j.routes&&j.routes[0]){t.rt=simp(j.routes[0].geometry.coordinates.map(p=>[+(+p[1]).toFixed(5),+(+p[0]).toFixed(5)]),35);t.rd=j.routes[0].distance;t.du=j.routes[0].duration;t.pr=t.rd;TR.cum=null;TR.devT=0;ok=1;save()}}catch(e){}
+ TR.busy=0;$('tmsg').textContent=ok?'اتحسب مسار جديد من مكانك.':'معرفناش نحسب مسار جديد. جرب تاني.';tRender(ok?'اتحسب مسار جديد من مكانك.':'معرفناش نحسب مسار جديد. جرب تاني.')}
+function openT(){tRender();$('tsheet').classList.add('on')}
+function closeT(){$('tsheet').classList.remove('on')}
+function tRender(msg){const R=R_(),t=tripA(),b=$('tbody');if(!b)return;
+ let h='<h3>🧭 الرحلة وساعات القيادة</h3>';
+ h+=`<div class="card" style="padding:12px;margin-bottom:10px"><b>⏱️ قيادة متواصلة: ${fmtHM(R.d)}</b><div style="font-size:13px;color:var(--mu);line-height:1.8">النهارده: ${fmtHM(R.dd)}${R.lb?' · آخر راحة: '+hhmm(R.lb):''}<br>بينبهك بعد ${REST.WARN/60} ساعات، وبعد ${REST.LIM/60} ساعة ونص بينبهك تاني ويبلّغ غرفة العمليات. الراحة بتتحسب لما تقف ${REST.BRK} دقيقة أو أكتر. بيحسب بس والتطبيق مفتوح والـGPS شغال.</div></div>`;
+ if(t){const rem=t.pr!=null?t.pr:t.rd;h+=`<div class="card" style="padding:12px;margin-bottom:10px"><b>🧭 رحلتك إلى ${esc(t.dn)}</b><div style="font-size:13px;color:var(--mu);line-height:1.8">بدأت ${hhmm(t.s)}${rem?' · باقي حوالي '+fmtD(rem):''} · قطعت حوالي ${((t.dr||0)/1000).toFixed(1)} كم${t.rt&&t.rt.length>1?'':'<br>مفيش مسار محسوب، فمفيش تنبيه خروج عن المسار.'}${t.off?'<br>تنبيهات خروج عن المسار: '+t.off:''}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn sm sec" onclick="tripReroute()">🔄 احسب مسار جديد</button><button type="button" class="btn sm" onclick="tripEnd(false)">إنهاء الرحلة</button></div></div>`}
+ else h+=`<div class="card" style="padding:12px;margin-bottom:10px"><b>🧭 رحلة جديدة</b><div style="display:flex;gap:8px;margin-top:8px"><input class="in" id="tdest" placeholder="الوجهة (مثلا: الإسكندرية)" maxlength="80" style="flex:1;margin:0"><button type="button" class="btn sm" onclick="tSearch()">دوّر</button></div><div id="tres"></div></div>`;
+ const L=(ST.tl||[]).slice(0,3);if(L.length)h+='<div style="font-size:13px;color:var(--mu);line-height:1.9;margin-bottom:8px">آخر رحلات: '+L.map(x=>esc(x.dn)+' ('+x.dr+' كم'+(x.ok?'، وصل':'')+')').join(' · ')+'</div>';
+ h+=`<div id="tmsg" style="font-size:14px;margin:6px 0;min-height:20px">${esc(msg||'')}</div><p style="font-size:12px;color:var(--mu);line-height:1.8;margin:6px 0 10px">تنبيه مساعد مش بديل لحكمك ولا للقانون. المسار من خريطة OpenStreetMap وممكن يختلف عن الأنسب لشاحنتك (جسور، حمولة خطرة، ممنوعات). الخروج عن المسار بيتحسب بعد 400 متر ولمدة 45 ثانية، وبيشتغل بس والتطبيق مفتوح.</p><button type="button" class="btn sm sec" onclick="closeT()">إغلاق</button>`;
+ b.innerHTML=h}
+function opsX(t){const a=[],r=+t.rd;if(t.tr&&t.tr.dn){const m=+t.tr.rem;a.push('🧭 إلى '+esc(String(t.tr.dn).slice(0,40))+(isFinite(m)&&t.tr.rem!=null?' · باقي '+m+' كم':''))}if(isFinite(r)&&r>0)a.push('⏱️ قيادة متواصلة '+Math.floor(r/60)+':'+String(Math.floor(r%60)).padStart(2,'0'));return a.length?'<small style="display:block">'+a.join(' · ')+'</small>':''}
+
+
 /* ---- v16: nearest workshops (ops) ---- */
 function wsNeed(r){if(!r.online&&r.age>30*60e3)return false;if(r.online&&(r.t.speed||0)<=2)return true;const n=Date.now();return Object.values(events).some(v=>v.truck===r.n&&['tow','sos','crash','impact'].includes(v.type)&&n-v.ts<6*3600e3)}
 const WS_EP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'],wsCache={};let wsBusy=0;
@@ -757,5 +824,5 @@ function a11y(){document.querySelectorAll('input,select,textarea').forEach(e=>{i
  let l=e.previousElementSibling;while(l&&l.tagName!='LABEL'&&l.tagName!='INPUT'&&l.tagName!='SELECT'&&l.tagName!='TEXTAREA')l=l.previousElementSibling;
  if(l&&l.tagName=='LABEL'&&!l.htmlFor&&e.id)l.htmlFor=e.id;else if(e.placeholder)e.setAttribute('aria-label',e.placeholder)})}
 a11y();setTimeout(a11y,1500);
-document.addEventListener('keydown',e=>{if(e.key!='Escape')return;if($('esheet').classList.contains('on'))closeE();else if($('rsheet').classList.contains('on'))closeSheet();else if($('dlg').classList.contains('on'))closeDlg()});
+document.addEventListener('keydown',e=>{if(e.key!='Escape')return;if($('esheet').classList.contains('on'))closeE();else if($('tsheet').classList.contains('on'))closeT();else if($('rsheet').classList.contains('on'))closeSheet();else if($('dlg').classList.contains('on'))closeDlg()});
 </script></body></html>
