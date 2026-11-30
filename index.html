@@ -212,6 +212,7 @@ input::placeholder,textarea::placeholder{color:#e2e8f0;opacity:1}
 <div id="cdlg" role="alertdialog" aria-modal="true"><div><p id="cdm"></p><div style="display:flex;gap:10px;justify-content:center"><button type="button" class="btn sm sec" id="cdno">إلغاء</button><button type="button" class="btn sm" id="cdok" style="background:var(--rd,#ef4444);color:#fff">تأكيد</button></div></div></div>
 <div id="crash"><div style="font-size:26px;font-weight:800">اتحس بصدمة قوية</div><div class="n" id="cn">15</div><div style="font-size:17px">لو مش بخير مش محتاج تعمل حاجة، هنبلّغ غرفة العمليات تلقائيًا.</div><button type="button" onclick="crashOk()">أنا بخير</button></div>
 
+<div class="sheet" id="esheet" onclick="if(event.target==this)closeE()"><div><h3>🆘 أرقام الطوارئ</h3><div id="egrid"></div><div id="eloc" style="font-size:14px;margin:12px 0 8px;line-height:1.8;direction:rtl"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" onclick="closeE();sos('طوارئ: السائق محتاج مساعدة فورية')">📍 ابعت موقعي</button><button type="button" class="btn sm sec" onclick="copyLoc()">📋 انسخ موقعي</button><button type="button" class="btn sm sec" onclick="closeE()">إغلاق</button></div><p style="font-size:12px;color:var(--mu);line-height:1.8;margin:10px 0 0">الأرقام دي مكالمة عادية بتشتغل من غير إنترنت. "ابعت موقعي" بيجهّز رسالة واتساب لرقم الطوارئ اللي سجلته في الإعدادات وبيبلّغ غرفة العمليات لو إنت في أسطول (محتاج نت). الضغط المطوّل على زرار طوارئ بيعمل نفس الإرسال بسرعة. التطبيق مبيتصلش بحد لوحده.</p></div></div>
 <div class="sheet" id="rsheet" onclick="if(event.target==this)closeSheet()"><div><h3>بلّغ عن حاجة على الطريق</h3><div class="grid" id="rgrid"></div></div></div>
 
 <div id="app">
@@ -229,7 +230,7 @@ input::placeholder,textarea::placeholder{color:#e2e8f0;opacity:1}
   <div class="pill" id="tfbar" style="margin:8px 12px 0;justify-content:center;border-radius:12px;background:var(--p2)"><span>🚦</span><span id="tf">حالة الطريق: بنجهزها...</span></div>
   <div class="pill" id="fogbar" style="display:none;margin:6px 12px 0;border-radius:12px;background:#334155;line-height:1.7;align-items:flex-start"><span>🌫️</span><span id="fogt"></span></div>
   <div id="actions">
-   <button type="button" class="b-sos sosprog" id="sosb" aria-label="طوارئ: اضغط مطولًا"><i></i><span class="i"><svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg></span>اضغط مطولًا: طوارئ</button>
+   <button type="button" class="b-sos sosprog" id="sosb" aria-label="طوارئ: دوس لأرقام النجدة، اضغط مطولًا لإرسال موقعك"><i></i><span class="i"><svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg></span>طوارئ</button>
    <button type="button" class="b-tow" onclick="sos('طلب ونش / صيانة')"><span class="i"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>ونش وصيانة</button>
    <button type="button" class="b-rep" onclick="openSheet()"><span class="i"><svg viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span>بلّغ عن خطر</button>
   </div></div>
@@ -253,11 +254,12 @@ input::placeholder,textarea::placeholder{color:#e2e8f0;opacity:1}
   <div class="card" id="carcard" style="display:none"><h4>سيارة ملاكي</h4><p>الوضع ده شخصي: مفيش أسطول ولا بيانات بتتبعت لأي حد. التنبيهات (رادارات، تفتيش، زحمة) شغالة على جهازك بس. التطبيق بيستقبل تنبيه لو فيه شاحنة واقفة على الطريق قدامك، ومبيبعتش موقعك.</p><button type="button" class="btn sm sec" onclick="leave()">تغيير الدور</button></div>
   <div class="card" id="flcard"><h4>الأسطول</h4><p id="fl_info"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" onclick="shareFleet()">📤 مشاركة دعوة للسواقين</button><button type="button" class="btn sm sec" onclick="copyCode()">نسخ الكود</button><button type="button" class="btn sm sec" onclick="leave()">خروج من الأسطول</button></div>
    <div id="mgrbox" style="display:none;margin-top:10px;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm sec" onclick="openLog()">📋 سجل الحوادث</button><button type="button" class="btn sm sec" onclick="openDrv()">👥 إدارة السواقين</button><button type="button" class="btn sm sec" onclick="openRem()">📅 مواعيد التجديد</button><button type="button" class="btn sm sec" onclick="rotateDriver()">🔄 تغيير كود السواقين</button><button type="button" class="btn sm sec" onclick="rotateManager()">🔐 تغيير كود المدير</button></div></div>
+  <div class="card" id="offcard"><h4>📴 الأوفلاين</h4><p style="font-size:13px;line-height:1.9;margin:0 0 8px" id="offst"></p><button type="button" class="btn sm sec" id="offbtn" onclick="offDl()">⬇ حمّل خريطة منطقتي</button><p style="font-size:12px;color:var(--mu);line-height:1.8;margin:8px 0 0">بيحمّل حوالي 220 مربع خريطة حوالين مكانك (نص قطر 12 كم) مرة واحدة، من خريطة OpenStreetMap العامة (خدمة مجانية، فمنحمّلش أكتر من كده). الخريطة بتتخزن كمان لوحدها لأي مكان بتفتحه. من غير النت: الخريطة بتظهر للأماكن المحفوظة بس، والباقي رمادي.</p></div>
   <div class="card" id="fbcard"><h4>🛠 بلّغ عن مشكلة</h4><p style="font-size:13px;color:var(--mu);line-height:1.8">دي نسخة تجريبية. اكتب اللي حصل (إيه اللي مشتغلش، فين، وإمتى). بنبعت معاه نوع الجهاز ونسخة التطبيق ودورك، من غير موقعك. متكتبش بيانات شخصية أو أكواد.</p><textarea id="fbtxt" class="in" maxlength="600" rows="4" style="width:100%;resize:vertical" placeholder="مثال: التنبيه مجاش عند رادار الطريق الدائري الساعة 3"></textarea><button type="button" class="btn sm" style="margin-top:8px" onclick="sendFb()">إرسال البلاغ</button><p id="fbst" style="font-size:13px;margin-top:6px"></p></div>
   <div class="card" id="guidecard"><h4>📘 دليل التشغيل</h4><details><summary style="cursor:pointer;font-weight:700">إزاي أخلي التطبيق يفضل شغال وأنا سايق</summary><div style="font-size:14px;line-height:1.9;margin-top:8px">• سيب التطبيق مفتوح على الشاشة وخلي الشاشة منورة. لو قفلت الشاشة أو فتحت تطبيق تاني، التتبع والتنبيهات بتقف.<br>• ركّب التطبيق على الشاشة الرئيسية (من قايمة المتصفح: إضافة إلى الشاشة الرئيسية).<br>• الموقع: اسمح بالموقع الدقيق أثناء استخدام التطبيق.<br>• أندرويد: من إعدادات الموبايل خلّي بطارية المتصفح "بدون قيود" وقفّل توفير الطاقة، ومتقفلش التطبيق بالسحب من الشاشات الأخيرة.<br>• آيفون: افتحه من Safari، وقفّل وضع الطاقة المنخفضة، وخلّي القفل التلقائي "أبدًا" أثناء الرحلة.<br>• ثبّت الموبايل في حامل وشغّل الصوت. الشاحن بيساعد لأن التتبع بيستهلك بطارية.<br>• الأسطول والزحمة محتاجين نت. الرادارات المحفوظة بتشتغل من غير نت.<br>• التطبيق مساعد بس، مش بديل لانتباهك على الطريق.<br><span id="gd_st" style="color:var(--mu)"></span></div></details><p style="font-size:13px;color:var(--mu);margin-top:8px" id="verl"></p></div>
   <div class="card"><h4>مصادر البيانات (حقيقية)</h4>
    <p>📷 الرادارات ونقاط التفتيش والبوابات وحدود السرعة: خريطة OpenStreetMap (بيانات مجتمع، بتتحدث على طول). مش قاعدة بيانات رسمية، فممكن تفوتها نقط جديدة أو متحركة.</p>
-   <p>🌫️ تحذير الضباب: بيانات رؤية الطقس من Open-Meteo لمنطقتك (إقليمية، مش قياس على طريقك). التطبيق مبيشوفش الضباب بنفسه، وبلاغات "ضباب هنا" من سواقين أسطولك بس وبتختفي بعد ساعة ونص.</p>
+   <p>🌫️🌧️ تحذير الضباب والمطر: بيظهر بس لما مصدرين مستقلين يأكدوا نفس الحاجة في منطقتك دلوقتي (Open-Meteo وMET Norway)، أو في الضباب لما سواق قريب يبلّغ كمان. دي بيانات نماذج طقس للمنطقة، مش قياس على طريقك، فممكن يفوتها ضباب موضعي. بلاغات "ضباب هنا" من سواقين أسطولك بتختفي بعد ساعة ونص.</p>
    <p>🚦 الزحمة والحوادث: TomTom Traffic، بنقيس السرعة الفعلية قصاد السرعة الطبيعية على الطريق.</p>
    <p>📍 مواقع الشاحنات: GPS موبايل السائق لحظيًا. التطبيق لازم يكون مفتوح والشاشة منورة.</p>
    <p>💥 الصدمة والفرملة العنيفة من حساسات الموبايل وسرعة الـGPS. الحساسات حساسيتها مضبوطة بشكل عام ومحتاجة ضبط على شاحنتك.</p>
@@ -320,7 +322,7 @@ if(ROLE=='car'){ST.fleet='';ST.name='ملاكي';ST.role='car';ST.cargo='';if(!S
 function cpCopy(k){const t=k=='m'?MGR:FLEET;navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>banner('✅','تم النسخ',false,false))}
 function showCodes(){return new Promise(r=>{$('cp_m').textContent=MGR;$('cp_d').textContent=FLEET;$('codesPg').style.display='flex';$('cp_ok').onclick=()=>{$('codesPg').style.display='none';delete ST.fresh;save();r()}})}
 
-const VERN=24;
+const VERN=25;
 ['tlist','elist','rlist'].forEach(id=>{const e=document.getElementById(id);if(!e)return;const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');let last='';Object.defineProperty(e,'innerHTML',{configurable:true,get(){return d.get.call(e)},set(v){if(v===last)return;last=v;d.set.call(e,v)}})});
 const hq=(o)=>JSON.stringify(o);
 async function ensureM(){try{await fetch(FB+'/dr/'+FLEET+'/m.json',{method:'PUT',body:hq(MGR)})}catch(e){}}
@@ -394,7 +396,7 @@ function copyCode(){navigator.clipboard&&navigator.clipboard.writeText(FLEET).th
 async function leave(){if(!await ask((ROLE=='car'||ROLE=='solo')?'تغيّر الدور على الجهاز ده؟':'تخرج من الأسطول على الجهاز ده؟'))return;delete ST.fleet;if(ROLE=='car'||ROLE=='solo'){delete ST.role;delete ST.name}save();location.hash='';location.reload()}
 /* ---------- maps ---------- */
 const TILE='https://tile.openstreetmap.org/{z}/{x}/{y}.png',ATTR='© OpenStreetMap';
-function mkMap(el,c,z){const m=L.map(el,{zoomControl:false,preferCanvas:true,attributionControl:true}).setView(c,z);L.tileLayer(TILE,{attribution:ATTR,maxZoom:19,className:'dk'}).addTo(m);m.attributionControl.setPrefix(false);return m}
+function mkMap(el,c,z){const m=L.map(el,{zoomControl:false,preferCanvas:true,attributionControl:true}).setView(c,z);m._tl=L.tileLayer(TILE,{attribution:ATTR,maxZoom:19,className:'dk',maxNativeZoom:navigator.onLine?undefined:14}).addTo(m);m.attributionControl.setPrefix(false);return m}
 function icon(h,cls){return L.divIcon({html:h,className:'',iconSize:[34,34],iconAnchor:[17,17]})}
 function hideML(id){const e=$(id);if(e)e.style.display='none'}
 function initMaps(){map=mkMap('map',pos,13);opsmap=mkMap('opsmap',[30.0,31.4],8);
@@ -512,7 +514,13 @@ function sosLink(){return `https://www.openstreetmap.org/?mlat=${pos[0].toFixed(
 function sos(t,type){pushEv(type||(/ونش/.test(t)?'tow':'sos'),t,true);const n=(ST.dnum||'').replace(/\D/g,'');const msg=`🚨 ${t}\nالسائق: ${TNAME}\nالحمولة: ${ST.cargo||''}\nموقعي: ${sosLink()}`;
  if(n)window.open('https://wa.me/'+n+'?text='+encodeURIComponent(msg),'_blank');else if(!live)banner('ℹ️','سجّل رقم واتساب للطوارئ من الإعدادات علشان الرسالة تتبعت',false,false);
  banner(type=='crash'||!/ونش/.test(t)?'🆘':'🛠️',live?'تم إبلاغ غرفة العمليات'+(n?' وتجهيز رسالة واتساب':'. سجّل رقم واتساب من الإعدادات لإرسال الموقع'):'تم تجهيز الرسالة',true)}
-(function(){const b=$('sosb');let tm;const st=e=>{e.preventDefault();b.classList.add('hold');tm=setTimeout(()=>{b.classList.remove('hold');sos('طوارئ: السائق محتاج مساعدة فورية')},1200)},en=()=>{clearTimeout(tm);b.classList.remove('hold')};['touchstart','mousedown'].forEach(e=>b.addEventListener(e,st));['touchend','touchcancel','mouseup','mouseleave'].forEach(e=>b.addEventListener(e,en))})();
+(function(){const b=$('sosb');let tm,fired=0;const st=e=>{e.preventDefault();fired=0;b.classList.add('hold');tm=setTimeout(()=>{fired=1;b.classList.remove('hold');sos('طوارئ: السائق محتاج مساعدة فورية')},1200)},en=()=>{clearTimeout(tm);b.classList.remove('hold')};['touchstart','mousedown'].forEach(e=>b.addEventListener(e,st));['touchend','touchcancel','mouseup','mouseleave'].forEach(e=>b.addEventListener(e,en));
+ let lastOpen=0;const op=()=>{if(fired){fired=0;return}if(Date.now()-lastOpen<400)return;lastOpen=Date.now();openE()};b.addEventListener('touchend',e=>{e.preventDefault();op()});b.addEventListener('click',op)})();
+const EN=[['النجدة (الشرطة)','122'],['الإسعاف','123'],['المطافي (الحماية المدنية)','180'],['شرطة المرور','128'],['نجدة الطرق السريعة وحوادث المرور','01221110000']];
+function openE(){$('egrid').innerHTML=EN.map(x=>`<a href="tel:${x[1]}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--p2);border:1px solid var(--ln);border-radius:14px;padding:14px 16px;margin-bottom:8px;color:#fff;text-decoration:none;font-size:17px;font-weight:800"><span>${x[0]}</span><span style="direction:ltr;color:#86efac;font-size:20px">📞 ${x[1]}</span></a>`).join('');eLoc();$('esheet').classList.add('on')}
+function closeE(){$('esheet').classList.remove('on')}
+function eLoc(){$('eloc').innerHTML=gotFix?'📍 موقعك دلوقتي: <b style="direction:ltr;display:inline-block">'+pos[0].toFixed(5)+', '+pos[1].toFixed(5)+'</b><br><a href="'+sosLink()+'" target="_blank" rel="noopener" style="color:#7dd3fc">افتح الموقع على الخريطة</a>':'📍 مفيش إشارة GPS لسه، فمعرفناش موقعك. قول المكان بالكلام لما تتصل.'}
+function copyLoc(){if(!gotFix){dlg('مفيش إشارة GPS لسه.');return}const t=pos[0].toFixed(5)+', '+pos[1].toFixed(5);try{navigator.clipboard.writeText(t).then(()=>banner('✅','اتنسخ الموقع',false,false),()=>dlg(t))}catch(e){dlg(t)}}
 let crashT=null;
 function crashStart(){if(crashT)return;let c=15;$('cn').textContent=c;$('crash').style.display='flex';beep(1000);say('اتحس بصدمة قوية. لو بخير اضغط أنا بخير');crashT=setInterval(()=>{c--;$('cn').textContent=c;beep(1000);if(c<=0){clearInterval(crashT);crashT=null;$('crash').style.display='none';sos('صدمة قوية والسائق مردّش','crash')}},1000)}
 function crashOk(){clearInterval(crashT);crashT=null;$('crash').style.display='none';pushEv('info','الصدمة اتأكد إن السائق بخير',false)}
@@ -612,7 +620,7 @@ async function boot(isDemo,gest){demo=isDemo;FLEET=ST.fleet||'';MGR='';TNAME=ST.
  if(demo)banner('ℹ️','وضع تجربة: رحلة محاكاة. الرادارات اللي بتظهر حقيقية من OpenStreetMap لكن الموقع والسرعة مش حقيقيين.',false,false);
  if(!live&&!demo){}
  const q=new URLSearchParams(location.search);if(q.get('tab'))tab(+q.get('tab'))}
-window.addEventListener('online',()=>net(true));window.addEventListener('offline',()=>{net(false);banner('📴','مفيش إنترنت. الرادارات المحفوظة لسه شغالة، لكن الزحمة والأسطول واقفين لحد ما النت يرجع.',false,false)});
+window.addEventListener('online',()=>{setTL();net(true);banner('✅','النت رجع. بنبعت أي بلاغات اتحفظت.',false,false);setTimeout(wxTick,2000);offStat()});window.addEventListener('offline',()=>{setTL();offStat();net(false);banner('📴','مفيش إنترنت. شغالين: GPS والسرعة والرادارات ونقاط التفتيش المحفوظة والخريطة اللي اتحفظت. واقفين: الزحمة والطقس وبلاغات السواقين (البلاغات بتتحفظ وتتبعت لما النت يرجع).',false,false)});
 (function init(){
  const m=location.hash.match(/fleet=([^&]+)/);if(m){if(ST.role=='ops')ST.role='driver';ST.fleet=decodeURIComponent(m[1]).replace(/[^A-Za-z0-9_-]/g,'');save();try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
  const q=new URLSearchParams(location.search);
@@ -641,16 +649,40 @@ function instShow(){if(_sa()||ST.instNo||!$('app').classList.contains('on'))retu
  $('inst').style.display='block'}
 setTimeout(()=>{if(/iphone|ipad|ipod/i.test(navigator.userAgent))instShow()},30000);
 
-/* ---- v15: fog helper ---- */
-let fogT=0,fogP=null,fogLvl=0,fogAt=0;
-async function fogTick(){if(demo||ROLE=='ops'||!gotFix||document.hidden||!navigator.onLine)return;const n=Date.now();if(fogP&&dist(pos,fogP)<5000&&n-fogT<600000)return;fogT=n;fogP=pos.slice();
- try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+pos[0].toFixed(3)+'&longitude='+pos[1].toFixed(3)+'&current=visibility&timezone=auto');if(!r.ok)return;const j=await r.json(),v=j&&j.current&&+j.current.visibility;if(!isFinite(v)||v<0)return;fogShow(v)}catch(e){}}
-function fogShow(v){const bar=$('fogbar');if(v>=1000){bar.style.display='none';fogLvl=0;return}
- const m=Math.max(50,Math.round(v/50)*50),lvl=v<500?2:1;
- const adv=lvl==2?'ضباب كثيف، الرؤية حوالي '+m+' متر. هدّي، شغّل الأنوار المنخفضة والفلاشر، وزوّد المسافة بينك وبين اللي قدامك.':'ضباب، الرؤية حوالي '+m+' متر. هدّي وشغّل الأنوار المنخفضة وخلّي مسافة أمان.';
- $('fogt').textContent=adv+' (بيانات طقس عامة للمنطقة، مش قياس على طريقك. متعتمدش عليها لوحدها.)';bar.style.display='flex';
- const n=Date.now();if(lvl>fogLvl||n-fogAt>1200000){fogAt=n;banner('🌫️',adv,lvl==2)}fogLvl=lvl}
-setInterval(fogTick,60000);setTimeout(fogTick,8000);
+/* ---- v25: confirmed fog and rain (two independent sources must agree) ---- */
+let wxT=0,wxP=null,wxAt=0,wxOk=0,wxK='',wxBusy=0;
+const wxF=u=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),9000);return fetch(u,{signal:c.signal}).then(r=>{clearTimeout(tm);return r.ok?r.json():null}).catch(()=>{clearTimeout(tm);return null})};
+const WRAIN=[51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99],WHEAVY=[65,82,95,96,99];
+function wxEval(om,mn,reps,here,now){
+ if(!om||!om.current||!mn||!mn.properties||!Array.isArray(mn.properties.timeseries))return null;
+ const c=om.current,tOm=Date.parse(c.time+'Z');if(!isFinite(tOm)||Math.abs(now-tOm)>2400e3)return null;
+ const ts=mn.properties.timeseries;let e=null;for(const x of ts){const t=Date.parse(x.time);if(t<=now+600e3)e=x;else break}
+ if(!e||now-Date.parse(e.time)>5400e3)return null;
+ const h1=e.data&&e.data.next_1_hours;if(!h1||!h1.summary)return null;
+ const sym=String(h1.summary.symbol_code||''),mp=+((h1.details||{}).precipitation_amount)||0;
+ const vis=+c.visibility,code=+c.weather_code,pr=+c.precipitation||0;
+ const out=[];
+ const omFog=(isFinite(vis)&&vis>=0&&vis<1000)||code==45||code==48,mnFog=/^fog/.test(sym);
+ const drv=reps.some(v=>v.type=='fog'&&v.lat!=null&&now-v.ts<5400e3&&dist(here,[+v.lat,+v.lon])<10000);
+ if(omFog&&(mnFog||drv)){const m=isFinite(vis)&&vis>=0&&vis<1000?Math.max(50,Math.round(vis/50)*50):0,dense=isFinite(vis)&&vis<500;
+  out.push({k:'fog',lvl:dense?2:1,t:(dense?'ضباب كثيف':'ضباب')+(m?'، الرؤية حوالي '+m+' متر':'')+'. هدّي، شغّل الأنوار المنخفضة والفلاشر، وزوّد المسافة بينك وبين اللي قدامك.',src:mnFog?'<bdi dir="ltr">Open-Meteo</bdi> و<bdi dir="ltr">MET Norway</bdi>'+(drv?' وبلاغ سائق قريب':''):'<bdi dir="ltr">Open-Meteo</bdi> وبلاغ سائق قريب'})}
+ const omRain=pr>=0.1||WRAIN.includes(code),mnRain=/rain|drizzle|sleet|thunder/.test(sym)||mp>=0.1;
+ if(omRain&&mnRain){const heavy=(pr>=2.5||WHEAVY.includes(code))&&(/heavy|thunder/.test(sym)||mp>=2.5);
+  out.push({k:'rain',lvl:heavy?2:1,t:(heavy?'أمطار غزيرة':'أمطار')+' في منطقتك. هدّي، الطريق ممكن يبقى زلق، زوّد مسافة الأمان وشغّل المساحات والأنوار.',src:'<bdi dir="ltr">Open-Meteo</bdi> و<bdi dir="ltr">MET Norway</bdi>'})}
+ return out}
+function wxShow(r,now){const bar=$('fogbar');if(!r||!r.length){bar.style.display='none';wxK='';return}
+ const k=r.map(x=>x.k+x.lvl).join(),lvl=Math.max(...r.map(x=>x.lvl)),hm=new Date(now).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+ bar.firstChild.textContent=r.some(x=>x.k=='fog')?'🌫️':'🌧️';
+ $('fogt').innerHTML=r.map(x=>x.t).join(' ')+' (اتأكد من '+r[0].src+' الساعة '+hm+'. بيانات للمنطقة مش قياس على طريقك. متعتمدش عليها لوحدها.)';bar.style.display='flex';
+ if(k!==wxK||now-wxAt>1200000){wxAt=now;banner(r.some(x=>x.k=='fog')?'🌫️':'🌧️',r.map(x=>x.t).join(' '),lvl==2)}wxK=k}
+async function wxTick(){if(wxBusy||demo||ROLE=='ops'||!gotFix||document.hidden)return;const n=Date.now();
+ if(!navigator.onLine){if(wxK&&n-wxOk>2400e3)wxShow(null,n);return}
+ if(wxP&&dist(pos,wxP)<5000&&n-wxT<600000)return;wxBusy=1;wxT=n;wxP=pos.slice();
+ try{const la=pos[0].toFixed(3),lo=pos[1].toFixed(3);
+  const [om,mn]=await Promise.all([wxF('https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&current=visibility,precipitation,weather_code&timezone=GMT'),wxF('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat='+la+'&lon='+lo)]);
+  if(!om||!mn){wxT=n-540000;if(wxK&&n-wxOk>2400e3)wxShow(null,n);return}
+  wxOk=Date.now();wxShow(wxEval(om,mn,Object.values(events),pos,Date.now())||[],Date.now())}catch(e){}finally{wxBusy=0}}
+setInterval(wxTick,60000);setTimeout(wxTick,8000);
 
 /* ---- v16: nearest workshops (ops) ---- */
 function wsNeed(r){if(!r.online&&r.age>30*60e3)return false;if(r.online&&(r.t.speed||0)<=2)return true;const n=Date.now();return Object.values(events).some(v=>v.truck===r.n&&['tow','sos','crash','impact'].includes(v.type)&&n-v.ts<6*3600e3)}
@@ -697,4 +729,23 @@ function wsDraw(r,la,lo,drv){const L=$('wslist');if(!r.length){L.innerHTML='<div
  const tm=s=>s<3600?Math.max(1,Math.round(s/60))+' دقيقة':(s/3600).toFixed(1)+' ساعة';
  L.innerHTML=(drv?'<p class="t" style="font-size:12px;margin:0 0 6px">المسافة والوقت بالسيارة تقريبي ومن غير زحمة.</p>':'<p class="t" style="font-size:12px;margin:0 0 6px">المسافة مباشرة (مش بالطريق). حساب الطريق مش متاح دلوقتي.</p>')+r.map((w,i)=>{const dist2=drv&&w.rd!=null?`${fmtD(w.rd)} بالسيارة · حوالي ${tm(w.rt)}`:`${fmtD(w.d)} (مباشرة)`;
   return `<div class="card" style="padding:12px;margin-bottom:8px"><b>${esc(w.n||'ورشة بدون اسم مسجل')}</b><div style="font-size:13px;color:var(--mu);margin:2px 0 6px">${T[w.sh]||'ورشة'} · ${dist2}</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px">${wsPh(w.ph)?wsTel(w.ph):'<span style="color:var(--mu)">مفيش رقم مسجل</span>'}${wsMap(w.a,w.b)}<button type="button" class="chip" style="pointer-events:auto" onclick="wsSave(${i})">📌 احفظ</button></div></div>`}).join('')}
+
+/* ---- v25: offline status and area download ---- */
+const TLN='darb-tiles';
+const tXY=(la,lo,z)=>{const n=2**z,x=Math.floor((lo+180)/360*n),r=la*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n);return[x,y]};
+function tileList(la,lo,rk){const out=[],dl=rk/111.2,dn=rk/(111.2*Math.cos(la*Math.PI/180));for(let z=8;z<=14;z++){const a=tXY(la+dl,lo-dn,z),b=tXY(la-dl,lo+dn,z);for(let x=a[0];x<=b[0];x++)for(let y=a[1];y<=b[1];y++)out.push([z,x,y])}return out}
+async function offStat(){const e=$('offst');if(!e)return;let n=0;try{n=(await (await caches.open(TLN)).keys()).length}catch(x){}
+ const ar=ST.offArea,on=navigator.onLine;
+ e.innerHTML='الحالة: <b>'+(on?'متصل':'مفيش إنترنت')+'</b><br>🗺 مربعات خريطة محفوظة على الجهاز: <b>'+n+'</b>'+(ar?'<br>آخر تحميل لمنطقة: '+new Date(ar.at).toLocaleDateString('ar-EG')+' حوالين '+ar.la.toFixed(2)+', '+ar.lo.toFixed(2)+' ('+ar.ok+' مربع)':'<br>لسه محمّلتش منطقة.')+'<br>📷 رادارات ونقاط تفتيش وبوابات محفوظة: <b>'+POI.length+'</b>'}
+function setTL(){[map,opsmap].forEach(m=>{if(m&&m._tl){m._tl.options.maxNativeZoom=navigator.onLine?undefined:14;m._tl.redraw()}})}
+let offBusy=0;
+async function offDl(){if(offBusy)return;if(!navigator.onLine){dlg('محتاج نت علشان تحمّل الخريطة. اعملها وإنت متصل.');return}
+ const la=gotFix?pos[0]:map.getCenter().lat,lo=gotFix?pos[1]:map.getCenter().lng;let L2=tileList(la,lo,12);if(L2.length>320)L2=L2.slice(0,320);
+ if(!(await ask('هنحمّل '+L2.length+' مربع خريطة حوالين '+(gotFix?'موقعك':'مركز الخريطة')+'. تمام؟','حمّل')))return;
+ offBusy=1;const b=$('offbtn');b.disabled=true;let ok=0,fail=0,i=0;const c=await caches.open(TLN);
+ const w=async()=>{while(i<L2.length){const t=L2[i++],u='https://tile.openstreetmap.org/'+t[0]+'/'+t[1]+'/'+t[2]+'.png';try{if(await c.match(u)){ok++}else{const r=await fetch(u,{mode:'cors',credentials:'omit'});if(r.ok){await c.put(u,r);ok++}else fail++}}catch(e){fail++}b.textContent='بنحمّل... '+(ok+fail)+' / '+L2.length;await new Promise(z=>setTimeout(z,120))}};
+ await Promise.all([w(),w()]);
+ offBusy=0;b.disabled=false;b.textContent='⬇ حمّل خريطة منطقتي';if(ok>0){ST.offArea={la,lo,at:Date.now(),ok};save()}offStat();
+ banner(fail?'⚠️':'✅',fail?'اتحمّل '+ok+' مربع وفشل '+fail+'. جرّب تاني لما النت يبقى أحسن.':'اتحمّلت الخريطة ('+ok+' مربع). هتظهر من غير نت.',false,false)}
+(function(){const t=tab;tab=function(i){t(i);if(i==2)offStat()}})();setTimeout(offStat,3000);
 </script></body></html>
