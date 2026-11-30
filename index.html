@@ -106,7 +106,7 @@ nav button.on{color:var(--gr)}
 .set{padding:14px;overflow:auto;flex:1}.set .card{padding:14px;margin-bottom:12px}.set h4{margin:0 0 10px;font-size:15px}.set .in{max-width:none}.set label{display:block;color:var(--mu);font-size:13px;margin:10px 0 4px}
 .set select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--ln);background:var(--p2);color:var(--tx);font-size:15px}
 .row2{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:14px}
-.sw{width:46px;height:26px;border-radius:99px;background:#334155;position:relative;border:0;flex:none}.sw::after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--gr2)}.sw.on::after{right:23px}
+.sw{width:46px;height:26px;border-radius:99px;background:#334155;position:relative;border:0;flex:none}.sw::after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.sw::before{content:"";position:absolute;inset:-9px -6px}.sw.on{background:var(--gr2)}@media (prefers-reduced-motion:reduce){*:not(.sosprog):not(.sosprog *){animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}.sw.on::after{right:23px}
 .set p{color:var(--mu);font-size:13px;line-height:1.9;margin:6px 0}
 .lg{display:flex;gap:8px;align-items:flex-start}.mk{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;border:2px solid #fff;box-shadow:0 2px 8px #0008}
 .tk{background:#0ea5e9}.tk.stale{background:#64748b}.tk.over{background:var(--rd)}
@@ -146,7 +146,7 @@ input::placeholder,textarea::placeholder{color:#e2e8f0;opacity:1}
  <div id="ngrp"><div class="lbl">اسمك أو رقم الشاحنة</div>
  <input class="in" id="tname" maxlength="24" placeholder="مثال: شاحنة 5 - أحمد"></div>
  <div class="lbl" id="cargolbl">نوع الحمولة</div>
- <select class="in" id="cargo0"><option>وقود (فئة 3)</option><option>غاز (فئة 2)</option><option>مواد كيماوية (فئة 8)</option><option>حمولة عامة</option></select>
+ <select class="in" id="cargo0" aria-label="نوع الحمولة"><option>وقود (فئة 3)</option><option>غاز (فئة 2)</option><option>مواد كيماوية (فئة 8)</option><option>حمولة عامة</option></select>
  <button type="button" class="btn" onclick="finishSetup()" style="margin-top:10px">ابدأ</button>
  <button type="button" class="btn sec" onclick="startDemo()" style="font-size:14px">تجربة بدون أسطول (محاكاة، بيانات غير حقيقية)</button>
 </div>
@@ -210,10 +210,10 @@ input::placeholder,textarea::placeholder{color:#e2e8f0;opacity:1}
 <div id="banner" role="alert" aria-live="assertive"><span class="bi" id="bi">⚠️</span><span class="bt" id="bt"></span><button type="button" onclick="hideBanner()">تمام</button></div>
 <div id="dlg" role="alertdialog" aria-modal="true"><div><p id="dlgm"></p><button type="button" class="btn sm" onclick="closeDlg()">تمام</button></div></div>
 <div id="cdlg" role="alertdialog" aria-modal="true"><div><p id="cdm"></p><div style="display:flex;gap:10px;justify-content:center"><button type="button" class="btn sm sec" id="cdno">إلغاء</button><button type="button" class="btn sm" id="cdok" style="background:var(--rd,#ef4444);color:#fff">تأكيد</button></div></div></div>
-<div id="crash"><div style="font-size:26px;font-weight:800">اتحس بصدمة قوية</div><div class="n" id="cn">15</div><div style="font-size:17px">لو مش بخير مش محتاج تعمل حاجة، هنبلّغ غرفة العمليات تلقائيًا.</div><button type="button" onclick="crashOk()">أنا بخير</button></div>
+<div id="crash" role="alertdialog" aria-modal="true" aria-label="اتحس بصدمة قوية"><div style="font-size:26px;font-weight:800">اتحس بصدمة قوية</div><div class="n" id="cn">15</div><div style="font-size:17px">لو مش بخير مش محتاج تعمل حاجة، هنبلّغ غرفة العمليات تلقائيًا.</div><button type="button" onclick="crashOk()">أنا بخير</button></div>
 
-<div class="sheet" id="esheet" onclick="if(event.target==this)closeE()"><div><h3>🆘 أرقام الطوارئ</h3><div id="egrid"></div><div id="eloc" style="font-size:14px;margin:12px 0 8px;line-height:1.8;direction:rtl"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" onclick="closeE();sos('طوارئ: السائق محتاج مساعدة فورية')">📍 ابعت موقعي</button><button type="button" class="btn sm sec" onclick="copyLoc()">📋 انسخ موقعي</button><button type="button" class="btn sm sec" onclick="closeE()">إغلاق</button></div><p style="font-size:12px;color:var(--mu);line-height:1.8;margin:10px 0 0">الأرقام دي مكالمة عادية بتشتغل من غير إنترنت. "ابعت موقعي" بيجهّز رسالة واتساب لرقم الطوارئ اللي سجلته في الإعدادات وبيبلّغ غرفة العمليات لو إنت في أسطول (محتاج نت). الضغط المطوّل على زرار طوارئ بيعمل نفس الإرسال بسرعة. التطبيق مبيتصلش بحد لوحده.</p></div></div>
-<div class="sheet" id="rsheet" onclick="if(event.target==this)closeSheet()"><div><h3>بلّغ عن حاجة على الطريق</h3><div class="grid" id="rgrid"></div></div></div>
+<div class="sheet" id="esheet" role="dialog" aria-modal="true" aria-label="أرقام الطوارئ" onclick="if(event.target==this)closeE()"><div><h3>🆘 أرقام الطوارئ</h3><div id="egrid"></div><div id="eloc" style="font-size:14px;margin:12px 0 8px;line-height:1.8;direction:rtl"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" onclick="closeE();sos('طوارئ: السائق محتاج مساعدة فورية')">📍 ابعت موقعي</button><button type="button" class="btn sm sec" onclick="copyLoc()">📋 انسخ موقعي</button><button type="button" class="btn sm sec" onclick="closeE()">إغلاق</button></div><p style="font-size:12px;color:var(--mu);line-height:1.8;margin:10px 0 0">الأرقام دي مكالمة عادية بتشتغل من غير إنترنت. "ابعت موقعي" بيجهّز رسالة واتساب لرقم الطوارئ اللي سجلته في الإعدادات وبيبلّغ غرفة العمليات لو إنت في أسطول (محتاج نت). الضغط المطوّل على زرار طوارئ بيعمل نفس الإرسال بسرعة. التطبيق مبيتصلش بحد لوحده.</p></div></div>
+<div class="sheet" id="rsheet" role="dialog" aria-modal="true" aria-label="بلّغ عن حاجة على الطريق" onclick="if(event.target==this)closeSheet()"><div><h3>بلّغ عن حاجة على الطريق</h3><div class="grid" id="rgrid"></div></div></div>
 
 <div id="app">
  <header><img src="icon.svg" alt=""><b>درب</b><span class="sp"></span><span class="pill" id="testp" onclick="showTest()" style="background:#78350f;color:#fde68a;cursor:pointer;font-weight:800">تجريبي</span><span class="pill" id="gpsp" onclick="if((ROLE=='driver'||ROLE=='solo')&&!demo)startGPS()" style="cursor:pointer"><span class="dot" id="gdot"></span><span id="gtxt">GPS</span></span><span class="pill" id="netp"><span class="dot" id="ndot"></span><span id="ntxt">...</span></span></header>
@@ -322,7 +322,7 @@ if(ROLE=='car'){ST.fleet='';ST.name='ملاكي';ST.role='car';ST.cargo='';if(!S
 function cpCopy(k){const t=k=='m'?MGR:FLEET;navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>banner('✅','تم النسخ',false,false))}
 function showCodes(){return new Promise(r=>{$('cp_m').textContent=MGR;$('cp_d').textContent=FLEET;$('codesPg').style.display='flex';$('cp_ok').onclick=()=>{$('codesPg').style.display='none';delete ST.fresh;save();r()}})}
 
-const VERN=26;
+const VERN=27;
 ['tlist','elist','rlist'].forEach(id=>{const e=document.getElementById(id);if(!e)return;const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');let last='';Object.defineProperty(e,'innerHTML',{configurable:true,get(){return d.get.call(e)},set(v){if(v===last)return;last=v;d.set.call(e,v)}})});
 const hq=(o)=>JSON.stringify(o);
 async function ensureM(){try{await fetch(FB+'/dr/'+FLEET+'/m.json',{method:'PUT',body:hq(MGR)})}catch(e){}}
@@ -383,7 +383,7 @@ setInterval(()=>{if(!navigator.onLine||!gotFix||ovBusy||heading==null||ROLE=='op
  const nx=t.find(c=>!(ovCells[c[0]+':'+c[1]]&&Date.now()-ovCells[c[0]+':'+c[1]]<7*864e5));if(nx)loadCell(nx[0],nx[1])},60000);
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 function startDemo(){ST.fleet='';ST.name='تجربة';ST.role='driver';$('setup').style.display='none';boot(true,true)}
-function tab(i){[0,1,2].forEach(k=>{$('v'+k).classList.toggle('on',k==i);$('n'+k).classList.toggle('on',k==i)});setTimeout(()=>{map&&map.invalidateSize();opsmap&&opsmap.invalidateSize()},120);if(i==1){ensureTrucks();renderOps.fit=0;renderOps()}if(i==2)fillSet()}
+function tab(i){[0,1,2].forEach(k=>{$('v'+k).classList.toggle('on',k==i);$('n'+k).classList.toggle('on',k==i);k==i?$('n'+k).setAttribute('aria-current','page'):$('n'+k).removeAttribute('aria-current')});setTimeout(()=>{map&&map.invalidateSize();opsmap&&opsmap.invalidateSize()},120);if(i==1){ensureTrucks();renderOps.fit=0;renderOps()}if(i==2)fillSet()}
 /* ---------- settings ---------- */
 function applyRole(){const c=ROLE=='car';const OP=c?[80,90,100,120]:[60,70,80];$('cap').innerHTML=OP.map(x=>'<option>'+x+'</option>').join('');if(!OP.includes(ST.cap)){ST.cap=c?120:(ST.cap>80?80:70);save()}$('n1').style.display=ROLE=='ops'?'':'none';$('mgrbox').style.display=ROLE=='ops'?'flex':'none';$('guidecard').style.display=ROLE=='ops'?'none':'';$('verl').textContent='نسخة التطبيق: v'+VERN;document.querySelectorAll('.truckonly').forEach(e=>e.style.display=c?'none':'');$('carcard').style.display=c?'':'none';$('flcard').style.display=(c||ROLE=='solo')?'none':'';$('solocard').style.display=ROLE=='solo'?'':'none';$('actions').style.display=c?'none':'';$('caplbl').textContent=c?'أقصى سرعة تحب التنبيه عندها (كم/س)':'أقصى سرعة مسموحة لشاحنتك (كم/س)'}
 function fillSet(){$('s_name').value=ST.name||'';$('cargo').value=ST.cargo||$('cargo').options[0].value;$('cap').value=ST.cap||70;$('dnum').value=ST.dnum||'';$('sw_v').classList.toggle('on',!ST.voiceOff);$('sw_w').classList.toggle('on',!ST.wakeOff);
@@ -401,7 +401,7 @@ function icon(h,cls){return L.divIcon({html:h,className:'',iconSize:[34,34],icon
 function hideML(id){const e=$(id);if(e)e.style.display='none'}
 function initMaps(){map=mkMap('map',pos,13);opsmap=mkMap('opsmap',[30.0,31.4],8);
  map.on('load',()=>hideML('mapload'));opsmap.on('load',()=>hideML('opsload'));setTimeout(()=>hideML('mapload'),9000);setTimeout(()=>hideML('opsload'),9000);
- meM=L.marker(pos,{icon:L.divIcon({html:'<div class="me"></div>',className:'',iconSize:[22,22],iconAnchor:[11,11]}),zIndexOffset:900}).addTo(map);
+ meM=L.marker(pos,{icon:L.divIcon({html:'<div class="me"></div>',className:'',iconSize:[22,22],iconAnchor:[11,11]}),zIndexOffset:900,keyboard:false}).addTo(map);
  map.on('dragstart',()=>{followMe=false});
  ['C','K','B'].forEach(k=>{layG[k]={map:L.layerGroup(),ops:L.layerGroup()}});
  applyLayers();map.on('moveend',drawPOI);opsmap.on('moveend',drawPOI)}
@@ -507,7 +507,7 @@ function exportCsv(){const rows=[['الوقت','الشاحنة','النوع','ا
  const csv='\ufeff'+rows.map(r=>r.map(x=>{let t=String(x);if(/^[=+\-@\t\r]/.test(t)&&isNaN(+t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'}).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='darb-events-'+new Date().toISOString().slice(0,10)+'.csv';a.click()}
 setInterval(()=>{if($('v1').classList.contains('on'))renderOps()},5000);
 /* ---------- reports, sos ---------- */
-function openSheet(){$('rgrid').innerHTML=['fog','hazard','checkpoint','radar','closed','stopped','bump','traffic'].map(k=>`<button type="button" onclick="rep('${k}')"><span class="i">${EVT[k][0]}</span>${k=='fog'?'ضباب هنا':EVT[k][1]}</button>`).join('');$('rsheet').classList.add('on')}
+function openSheet(){$('rgrid').innerHTML=['fog','hazard','checkpoint','radar','closed','stopped','bump','traffic'].map(k=>`<button type="button" onclick="rep('${k}')"><span class="i">${EVT[k][0]}</span>${k=='fog'?'ضباب هنا':EVT[k][1]}</button>`).join('');$('rsheet').classList.add('on');setTimeout(()=>{const a=$('rgrid').querySelector('button');a&&a.focus()},50)}
 function closeSheet(){$('rsheet').classList.remove('on')}
 function rep(k){closeSheet();if(k=='fog'){const n=Date.now(),h=(ST.fogH||[]).filter(t=>n-t<3600e3);if(!gotFix){banner('📍','مفيش إشارة GPS دلوقتي. استنى لما الموقع يظهر وبلّغ تاني.',false,false);return}if(n-(ST.lastFog||0)<120000||h.length>=5){banner('⏳','بلّغت عن ضباب من شوية. استنى دقيقتين، والحد 5 بلاغات ضباب في الساعة.',false,false);return}ST.lastFog=n;h.push(n);ST.fogH=h;save()}pushEv(k,(k=='fog'?'ضباب هنا':EVT[k][1])+' (بلاغ سائق)',true);{const mk=L.marker(pos,{icon:L.divIcon({html:`<div class="mk" style="background:#b91c1c">${EVT[k][0]}</div>`,className:'',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(map);if(k=='fog')setTimeout(()=>mk.remove(),5400e3)}banner('✅',live?'تم تسجيل البلاغ وإبلاغ باقي السواقين':'تم تسجيل البلاغ على خريطتك بس (مش بيتبعت لحد)',false)}
 function sosLink(){return `https://www.openstreetmap.org/?mlat=${pos[0].toFixed(5)}&mlon=${pos[1].toFixed(5)}#map=16/${pos[0].toFixed(5)}/${pos[1].toFixed(5)}`}
@@ -517,7 +517,7 @@ function sos(t,type){pushEv(type||(/ونش/.test(t)?'tow':'sos'),t,true);const n
 (function(){const b=$('sosb');let tm,fired=0;const st=e=>{e.preventDefault();fired=0;b.classList.add('hold');tm=setTimeout(()=>{fired=1;b.classList.remove('hold');sos('طوارئ: السائق محتاج مساعدة فورية')},1200)},en=()=>{clearTimeout(tm);b.classList.remove('hold')};['touchstart','mousedown'].forEach(e=>b.addEventListener(e,st));['touchend','touchcancel','mouseup','mouseleave'].forEach(e=>b.addEventListener(e,en));
  let lastOpen=0;const op=()=>{if(fired){fired=0;return}if(Date.now()-lastOpen<400)return;lastOpen=Date.now();openE()};b.addEventListener('touchend',e=>{e.preventDefault();op()});b.addEventListener('click',op)})();
 const EN=[['النجدة (الشرطة)','122'],['الإسعاف','123'],['المطافي (الحماية المدنية)','180'],['شرطة المرور','128'],['نجدة الطرق السريعة وحوادث المرور','01221110000']];
-function openE(){$('egrid').innerHTML=EN.map(x=>`<a href="tel:${x[1]}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--p2);border:1px solid var(--ln);border-radius:14px;padding:14px 16px;margin-bottom:8px;color:#fff;text-decoration:none;font-size:17px;font-weight:800"><span>${x[0]}</span><span style="direction:ltr;color:#86efac;font-size:20px">📞 ${x[1]}</span></a>`).join('');eLoc();$('esheet').classList.add('on')}
+function openE(){$('egrid').innerHTML=EN.map(x=>`<a href="tel:${x[1]}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--p2);border:1px solid var(--ln);border-radius:14px;padding:14px 16px;margin-bottom:8px;color:#fff;text-decoration:none;font-size:17px;font-weight:800"><span>${x[0]}</span><span style="direction:ltr;color:#86efac;font-size:20px">📞 ${x[1]}</span></a>`).join('');eLoc();$('esheet').classList.add('on');setTimeout(()=>{const a=$('egrid').querySelector('a');a&&a.focus()},50)}
 function closeE(){$('esheet').classList.remove('on')}
 function eLoc(){$('eloc').innerHTML=gotFix?'📍 موقعك دلوقتي: <b style="direction:ltr;display:inline-block">'+pos[0].toFixed(5)+', '+pos[1].toFixed(5)+'</b><br><a href="'+sosLink()+'" target="_blank" rel="noopener" style="color:#7dd3fc">افتح الموقع على الخريطة</a>':'📍 مفيش إشارة GPS لسه، فمعرفناش موقعك. قول المكان بالكلام لما تتصل.'}
 function copyLoc(){if(!gotFix){dlg('مفيش إشارة GPS لسه.');return}const t=pos[0].toFixed(5)+', '+pos[1].toFixed(5);try{navigator.clipboard.writeText(t).then(()=>banner('✅','اتنسخ الموقع',false,false),()=>dlg(t))}catch(e){dlg(t)}}
@@ -748,4 +748,11 @@ async function offDl(){if(offBusy)return;if(!navigator.onLine){dlg('محتاج �
  offBusy=0;b.disabled=false;b.textContent='⬇ حمّل خريطة منطقتي';if(ok>0){ST.offArea={la,lo,at:Date.now(),ok};save()}offStat();
  banner(fail?'⚠️':'✅',fail?'اتحمّل '+ok+' مربع وفشل '+fail+'. جرّب تاني لما النت يبقى أحسن.':'اتحمّلت الخريطة ('+ok+' مربع). هتظهر من غير نت.',false,false)}
 (function(){const t=tab;tab=function(i){t(i);if(i==2)offStat()}})();setTimeout(offStat,3000);
+
+/* ---- v27: accessibility (no visual change) ---- */
+function a11y(){document.querySelectorAll('input,select,textarea').forEach(e=>{if(e.type=='hidden'||e.getAttribute('aria-label')||e.getAttribute('aria-labelledby')||(e.labels&&e.labels.length))return;
+ let l=e.previousElementSibling;while(l&&l.tagName!='LABEL'&&l.tagName!='INPUT'&&l.tagName!='SELECT'&&l.tagName!='TEXTAREA')l=l.previousElementSibling;
+ if(l&&l.tagName=='LABEL'&&!l.htmlFor&&e.id)l.htmlFor=e.id;else if(e.placeholder)e.setAttribute('aria-label',e.placeholder)})}
+a11y();setTimeout(a11y,1500);
+document.addEventListener('keydown',e=>{if(e.key!='Escape')return;if($('esheet').classList.contains('on'))closeE();else if($('rsheet').classList.contains('on'))closeSheet();else if($('dlg').classList.contains('on'))closeDlg()});
 </script></body></html>

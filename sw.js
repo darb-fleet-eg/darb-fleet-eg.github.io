@@ -1,4 +1,4 @@
-const C='darb-v26',T='darb-tiles',A='darb-area',MAXT=1500;
+const C='darb-v27',T='darb-tiles',A='darb-area',MAXT=1500;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(['./','index.html','data.js','leaflet.js','leaflet.css','icon.svg','icon-192.png','icon-512.png','apple-touch-icon.png','manifest.json','cairo-arabic.woff2','cairo-latin.woff2'].map(u=>c.add(u).catch(()=>{})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==T&&x!==A).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 let puts=0;
