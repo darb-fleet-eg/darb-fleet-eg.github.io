@@ -323,7 +323,7 @@ if(ROLE=='car'){ST.fleet='';ST.name='ملاكي';ST.role='car';ST.cargo='';if(!S
 function cpCopy(k){const t=k=='m'?MGR:FLEET;navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>banner('✅','تم النسخ',false,false))}
 function showCodes(){return new Promise(r=>{$('cp_m').textContent=MGR;$('cp_d').textContent=FLEET;$('codesPg').style.display='flex';$('cp_ok').onclick=()=>{$('codesPg').style.display='none';delete ST.fresh;save();r()}})}
 
-const VERN=28;
+const VERN=29;
 ['tlist','elist','rlist'].forEach(id=>{const e=document.getElementById(id);if(!e)return;const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');let last='';Object.defineProperty(e,'innerHTML',{configurable:true,get(){return d.get.call(e)},set(v){if(v===last)return;last=v;d.set.call(e,v)}})});
 const hq=(o)=>JSON.stringify(o);
 async function ensureM(){try{await fetch(FB+'/dr/'+FLEET+'/m.json',{method:'PUT',body:hq(MGR)})}catch(e){}}
@@ -423,9 +423,9 @@ async function overpass(q){for(const ep of OVP){try{const r=await fetch(ep,{meth
 async function loadCell(ci0,cj0){if(ovBusy||Date.now()<ovFail||!gotFix)return;const ci=ci0!=null?ci0:Math.floor(pos[0]*2),cj=cj0!=null?cj0:Math.floor(pos[1]*2),k=ci+':'+cj,s=ci/2,w=cj/2,n=s+.5,e=w+.5;
  if(BB.some(b=>s>=b[0]&&n<=b[2]&&w>=b[1]&&e<=b[3]))return;if(ovCells[k]&&Date.now()-ovCells[k]<7*864e5)return;
  ovBusy=true;const bb=[s,w,n,e].join(',');
- const j=await overpass(`[out:json][timeout:40];(node["highway"="speed_camera"](${bb});node["enforcement"="maxspeed"](${bb});node["military"="checkpoint"](${bb});node["barrier"="toll_booth"](${bb}););out center tags;`);ovBusy=false;
+ const j=await overpass(`[out:json][timeout:40];(node["highway"="speed_camera"](${bb});node["enforcement"="maxspeed"](${bb});node["military"="checkpoint"](${bb});node["police"="checkpoint"](${bb});node["barrier"="checkpoint"](${bb});node["man_made"="checkpoint"](${bb});node["barrier"="toll_booth"](${bb}););out center tags;`);ovBusy=false;
  if(!j){ovFail=Date.now()+90000;$('ntxt')&&0;return}
- try{const old=JSON.parse(localStorage.darbPoi||'[]');const seenP=new Set(old.map(z=>z[0]+','+z[1]+z[2]));j.elements.forEach(x=>{const a=[Math.round((x.lat||x.center.lat)*1e5)/1e5,Math.round((x.lon||x.center.lon)*1e5)/1e5,(x.tags.highway=='speed_camera'||x.tags.enforcement)?'c':x.tags.military?'k':'t',parseInt(x.tags.maxspeed)||0];const kk=a[0]+','+a[1]+a[2];if(!seenP.has(kk)){seenP.add(kk);addPOI(a);old.push(a)}});localStorage.darbPoi=JSON.stringify(old.slice(-8000));ovCells[k]=Date.now();localStorage.darbCells=JSON.stringify(ovCells)}catch(e){}drawPOI()}
+ try{const old=JSON.parse(localStorage.darbPoi||'[]');const seenP=new Set(old.map(z=>z[0]+','+z[1]+z[2]));j.elements.forEach(x=>{const a=[Math.round((x.lat||x.center.lat)*1e5)/1e5,Math.round((x.lon||x.center.lon)*1e5)/1e5,(x.tags.highway=='speed_camera'||x.tags.enforcement)?'c':x.tags.barrier=='toll_booth'?'t':'k',parseInt(x.tags.maxspeed)||0];const kk=a[0]+','+a[1]+a[2];if(!seenP.has(kk)){seenP.add(kk);addPOI(a);old.push(a)}});localStorage.darbPoi=JSON.stringify(old.slice(-8000));ovCells[k]=Date.now();localStorage.darbCells=JSON.stringify(ovCells)}catch(e){}drawPOI()}
 try{JSON.parse(localStorage.darbPoi||'[]').forEach(addPOI)}catch(e){}
 const POIS={c:['📷','#f59e0b','رادار سرعة'],k:['🛑','#ef4444','نقطة تفتيش / كمين مسجل'],t:['💰','#64748b','بوابة / محصل']};
 function drawPOI(){if(!map)return;const lk={c:'C',k:'K',t:'B'};[['map',map],['ops',opsmap]].forEach(([n,m])=>{const b=m.getBounds().pad(.1),z=m.getZoom();Object.values(layG).forEach(g=>g[n].clearLayers());if(z<10)return;let c=0;for(const p of POI){if(!b.contains([p.la,p.lo]))continue;if(++c>700)break;const t=POIS[p.t];L.circleMarker([p.la,p.lo],{radius:z>13?8:5,color:'#0b1220',weight:2,fillColor:t[1],fillOpacity:1}).bindPopup(`${t[0]} ${t[2]}${p.m?'<br>الحد: '+p.m+' كم/س':''}<br><small style="color:#8a97b0">المصدر: OpenStreetMap</small>`).addTo(layG[lk[p.t]][n])}})}
@@ -663,8 +663,10 @@ function wxEval(om,mn,reps,here,now){
  const sym=String(h1.summary.symbol_code||''),mp=+((h1.details||{}).precipitation_amount)||0;
  const vis=+c.visibility,code=+c.weather_code,pr=+c.precipitation||0;
  const out=[];
- const omFog=(isFinite(vis)&&vis>=0&&vis<1000)||code==45||code==48,mnFog=/^fog/.test(sym);
+ const ins=(e.data&&e.data.instant&&e.data.instant.details)||{},fa=ins.fog_area_fraction,rhs=[+c.relative_humidity_2m,+ins.relative_humidity].filter(x=>isFinite(x)&&x>=0&&x<=100),dry=rhs.length>0&&Math.max(...rhs)<80;
+ const omFog0=(isFinite(vis)&&vis>=0&&vis<1000)||code==45||code==48,mnFog=/^fog/.test(sym)||(isFinite(+fa)&&fa!=null&&+fa>=50);
  const drv=reps.some(v=>v.type=='fog'&&v.lat!=null&&now-v.ts<5400e3&&dist(here,[+v.lat,+v.lon])<10000);
+ const omFog=omFog0&&(!dry||drv);
  if(omFog&&(mnFog||drv)){const m=isFinite(vis)&&vis>=0&&vis<1000?Math.max(50,Math.round(vis/50)*50):0,dense=isFinite(vis)&&vis<500;
   out.push({k:'fog',lvl:dense?2:1,t:(dense?'ضباب كثيف':'ضباب')+(m?'، الرؤية حوالي '+m+' متر':'')+'. هدّي، شغّل الأنوار المنخفضة والفلاشر، وزوّد المسافة بينك وبين اللي قدامك.',src:mnFog?'<bdi dir="ltr">Open-Meteo</bdi> و<bdi dir="ltr">MET Norway</bdi>'+(drv?' وبلاغ سائق قريب':''):'<bdi dir="ltr">Open-Meteo</bdi> وبلاغ سائق قريب'})}
  const omRain=pr>=0.1||WRAIN.includes(code),mnRain=/rain|drizzle|sleet|thunder/.test(sym)||mp>=0.1;
@@ -680,7 +682,7 @@ async function wxTick(){if(wxBusy||demo||ROLE=='ops'||!gotFix||document.hidden)r
  if(!navigator.onLine){if(wxK&&n-wxOk>2400e3)wxShow(null,n);return}
  if(wxP&&dist(pos,wxP)<5000&&n-wxT<600000)return;wxBusy=1;wxT=n;wxP=pos.slice();
  try{const la=pos[0].toFixed(3),lo=pos[1].toFixed(3);
-  const [om,mn]=await Promise.all([wxF('https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&current=visibility,precipitation,weather_code&timezone=GMT'),wxF('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat='+la+'&lon='+lo)]);
+  const [om,mn]=await Promise.all([wxF('https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&current=visibility,precipitation,weather_code,relative_humidity_2m&timezone=GMT'),wxF('https://api.met.no/weatherapi/locationforecast/2.0/complete?lat='+la+'&lon='+lo).then(j=>j||wxF('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat='+la+'&lon='+lo))]);
   if(!om||!mn){wxT=n-540000;if(wxK&&n-wxOk>2400e3)wxShow(null,n);return}
   wxOk=Date.now();wxShow(wxEval(om,mn,Object.values(events),pos,Date.now())||[],Date.now())}catch(e){}finally{wxBusy=0}}
 setInterval(wxTick,60000);setTimeout(wxTick,8000);
