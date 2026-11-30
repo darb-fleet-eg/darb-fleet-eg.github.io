@@ -322,7 +322,7 @@ if(ROLE=='car'){ST.fleet='';ST.name='ملاكي';ST.role='car';ST.cargo='';if(!S
 function cpCopy(k){const t=k=='m'?MGR:FLEET;navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>banner('✅','تم النسخ',false,false))}
 function showCodes(){return new Promise(r=>{$('cp_m').textContent=MGR;$('cp_d').textContent=FLEET;$('codesPg').style.display='flex';$('cp_ok').onclick=()=>{$('codesPg').style.display='none';delete ST.fresh;save();r()}})}
 
-const VERN=25;
+const VERN=26;
 ['tlist','elist','rlist'].forEach(id=>{const e=document.getElementById(id);if(!e)return;const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');let last='';Object.defineProperty(e,'innerHTML',{configurable:true,get(){return d.get.call(e)},set(v){if(v===last)return;last=v;d.set.call(e,v)}})});
 const hq=(o)=>JSON.stringify(o);
 async function ensureM(){try{await fetch(FB+'/dr/'+FLEET+'/m.json',{method:'PUT',body:hq(MGR)})}catch(e){}}
@@ -731,10 +731,10 @@ function wsDraw(r,la,lo,drv){const L=$('wslist');if(!r.length){L.innerHTML='<div
   return `<div class="card" style="padding:12px;margin-bottom:8px"><b>${esc(w.n||'ورشة بدون اسم مسجل')}</b><div style="font-size:13px;color:var(--mu);margin:2px 0 6px">${T[w.sh]||'ورشة'} · ${dist2}</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px">${wsPh(w.ph)?wsTel(w.ph):'<span style="color:var(--mu)">مفيش رقم مسجل</span>'}${wsMap(w.a,w.b)}<button type="button" class="chip" style="pointer-events:auto" onclick="wsSave(${i})">📌 احفظ</button></div></div>`}).join('')}
 
 /* ---- v25: offline status and area download ---- */
-const TLN='darb-tiles';
+const TLN='darb-tiles',TLA='darb-area';
 const tXY=(la,lo,z)=>{const n=2**z,x=Math.floor((lo+180)/360*n),r=la*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n);return[x,y]};
 function tileList(la,lo,rk){const out=[],dl=rk/111.2,dn=rk/(111.2*Math.cos(la*Math.PI/180));for(let z=8;z<=14;z++){const a=tXY(la+dl,lo-dn,z),b=tXY(la-dl,lo+dn,z);for(let x=a[0];x<=b[0];x++)for(let y=a[1];y<=b[1];y++)out.push([z,x,y])}return out}
-async function offStat(){const e=$('offst');if(!e)return;let n=0;try{n=(await (await caches.open(TLN)).keys()).length}catch(x){}
+async function offStat(){const e=$('offst');if(!e)return;let n=0;try{const u=new Set();for(const k of [...await (await caches.open(TLN)).keys(),...await (await caches.open(TLA)).keys()])u.add(k.url);n=u.size}catch(x){}
  const ar=ST.offArea,on=navigator.onLine;
  e.innerHTML='الحالة: <b>'+(on?'متصل':'مفيش إنترنت')+'</b><br>🗺 مربعات خريطة محفوظة على الجهاز: <b>'+n+'</b>'+(ar?'<br>آخر تحميل لمنطقة: '+new Date(ar.at).toLocaleDateString('ar-EG')+' حوالين '+ar.la.toFixed(2)+', '+ar.lo.toFixed(2)+' ('+ar.ok+' مربع)':'<br>لسه محمّلتش منطقة.')+'<br>📷 رادارات ونقاط تفتيش وبوابات محفوظة: <b>'+POI.length+'</b>'}
 function setTL(){[map,opsmap].forEach(m=>{if(m&&m._tl){m._tl.options.maxNativeZoom=navigator.onLine?undefined:14;m._tl.redraw()}})}
@@ -742,8 +742,8 @@ let offBusy=0;
 async function offDl(){if(offBusy)return;if(!navigator.onLine){dlg('محتاج نت علشان تحمّل الخريطة. اعملها وإنت متصل.');return}
  const la=gotFix?pos[0]:map.getCenter().lat,lo=gotFix?pos[1]:map.getCenter().lng;let L2=tileList(la,lo,12);if(L2.length>320)L2=L2.slice(0,320);
  if(!(await ask('هنحمّل '+L2.length+' مربع خريطة حوالين '+(gotFix?'موقعك':'مركز الخريطة')+'. تمام؟','حمّل')))return;
- offBusy=1;const b=$('offbtn');b.disabled=true;let ok=0,fail=0,i=0;const c=await caches.open(TLN);
- const w=async()=>{while(i<L2.length){const t=L2[i++],u='https://tile.openstreetmap.org/'+t[0]+'/'+t[1]+'/'+t[2]+'.png';try{if(await c.match(u)){ok++}else{const r=await fetch(u,{mode:'cors',credentials:'omit'});if(r.ok){await c.put(u,r);ok++}else fail++}}catch(e){fail++}b.textContent='بنحمّل... '+(ok+fail)+' / '+L2.length;await new Promise(z=>setTimeout(z,120))}};
+ offBusy=1;const b=$('offbtn');b.disabled=true;let ok=0,fail=0,i=0;const c=await caches.open(TLA),c0=await caches.open(TLN);
+ const w=async()=>{while(i<L2.length){const t=L2[i++],u='https://tile.openstreetmap.org/'+t[0]+'/'+t[1]+'/'+t[2]+'.png';try{if(await c.match(u)){ok++}else if(await c0.match(u)){const h=await c0.match(u);await c.put(u,h);ok++}else{const r=await fetch(u,{mode:'cors',credentials:'omit'});if(r.ok){await c.put(u,r);ok++}else fail++}}catch(e){fail++}b.textContent='بنحمّل... '+(ok+fail)+' / '+L2.length;await new Promise(z=>setTimeout(z,120))}};
  await Promise.all([w(),w()]);
  offBusy=0;b.disabled=false;b.textContent='⬇ حمّل خريطة منطقتي';if(ok>0){ST.offArea={la,lo,at:Date.now(),ok};save()}offStat();
  banner(fail?'⚠️':'✅',fail?'اتحمّل '+ok+' مربع وفشل '+fail+'. جرّب تاني لما النت يبقى أحسن.':'اتحمّلت الخريطة ('+ok+' مربع). هتظهر من غير نت.',false,false)}
