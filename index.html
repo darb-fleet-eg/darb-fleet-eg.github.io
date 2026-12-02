@@ -324,7 +324,7 @@ if(ROLE=='car'){ST.fleet='';ST.name='ملاكي';ST.role='car';ST.cargo='';if(!S
 function cpCopy(k){const t=k=='m'?MGR:FLEET;navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>banner('✅','تم النسخ',false,false))}
 function showCodes(){return new Promise(r=>{$('cp_m').textContent=MGR;$('cp_d').textContent=FLEET;$('codesPg').style.display='flex';$('cp_ok').onclick=()=>{$('codesPg').style.display='none';delete ST.fresh;save();r()}})}
 
-const VERN=30;
+const VERN=31;
 ['tlist','elist','rlist'].forEach(id=>{const e=document.getElementById(id);if(!e)return;const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');let last='';Object.defineProperty(e,'innerHTML',{configurable:true,get(){return d.get.call(e)},set(v){if(v===last)return;last=v;d.set.call(e,v)}})});
 const hq=(o)=>JSON.stringify(o);
 async function ensureM(){try{await fetch(FB+'/dr/'+FLEET+'/m.json',{method:'PUT',body:hq(MGR)})}catch(e){}}
@@ -745,13 +745,13 @@ function openT(){tRender();$('tsheet').classList.add('on')}
 function closeT(){$('tsheet').classList.remove('on')}
 function tRender(msg){const R=R_(),t=tripA(),b=$('tbody');if(!b)return;
  let h='<h3>🧭 الرحلة وساعات القيادة</h3>';
- h+=`<div class="card" style="padding:12px;margin-bottom:10px"><b>⏱️ قيادة متواصلة: ${fmtHM(R.d)}</b><div style="font-size:13px;color:var(--mu);line-height:1.8">النهارده: ${fmtHM(R.dd)}${R.lb?' · آخر راحة: '+hhmm(R.lb):''}<br>بينبهك بعد ${REST.WARN/60} ساعات، وبعد ${REST.LIM/60} ساعة ونص بينبهك تاني ويبلّغ غرفة العمليات. الراحة بتتحسب لما تقف ${REST.BRK} دقيقة أو أكتر. بيحسب بس والتطبيق مفتوح والـGPS شغال.</div></div>`;
+ h+=`<div class="card" style="padding:12px;margin-bottom:10px"><b>⏱️ قيادة متواصلة (تقدير): ${fmtHM(R.d)}</b><div style="font-size:13px;color:var(--mu);line-height:1.8">النهارده: ${fmtHM(R.dd)}${R.lb?' · آخر راحة: '+hhmm(R.lb):''}<br>بينبهك بعد ${REST.WARN/60} ساعات، وبعد ${REST.LIM/60} ساعة ونص بينبهك تاني ويبلّغ غرفة العمليات. ده تقدير من الـGPS مش إثبات راحة ولا التزام بقواعد ساعات القيادة. العداد بيرجع للصفر بعد وقوف ${REST.BRK} دقيقة، وده مش معناه إنك ارتحت فعلا. التزم بالقانون وتعليمات شركتك. بيحسب بس والتطبيق مفتوح والـGPS شغال.</div></div>`;
  if(t){const rem=t.pr!=null?t.pr:t.rd;h+=`<div class="card" style="padding:12px;margin-bottom:10px"><b>🧭 رحلتك إلى ${esc(t.dn)}</b><div style="font-size:13px;color:var(--mu);line-height:1.8">بدأت ${hhmm(t.s)}${rem?' · باقي حوالي '+fmtD(rem):''} · قطعت حوالي ${((t.dr||0)/1000).toFixed(1)} كم${t.rt&&t.rt.length>1?'':'<br>مفيش مسار محسوب، فمفيش تنبيه خروج عن المسار.'}${t.off?'<br>تنبيهات خروج عن المسار: '+t.off:''}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn sm sec" onclick="tripReroute()">🔄 احسب مسار جديد</button><button type="button" class="btn sm" onclick="tripEnd(false)">إنهاء الرحلة</button></div></div>`}
  else h+=`<div class="card" style="padding:12px;margin-bottom:10px"><b>🧭 رحلة جديدة</b><div style="display:flex;gap:8px;margin-top:8px"><input class="in" id="tdest" placeholder="الوجهة (مثلا: الإسكندرية)" maxlength="80" style="flex:1;margin:0"><button type="button" class="btn sm" onclick="tSearch()">دوّر</button></div><div id="tres"></div></div>`;
  const L=(ST.tl||[]).slice(0,3);if(L.length)h+='<div style="font-size:13px;color:var(--mu);line-height:1.9;margin-bottom:8px">آخر رحلات: '+L.map(x=>esc(x.dn)+' ('+x.dr+' كم'+(x.ok?'، وصل':'')+')').join(' · ')+'</div>';
  h+=`<div id="tmsg" style="font-size:14px;margin:6px 0;min-height:20px">${esc(msg||'')}</div><p style="font-size:12px;color:var(--mu);line-height:1.8;margin:6px 0 10px">تنبيه مساعد مش بديل لحكمك ولا للقانون. المسار من خريطة OpenStreetMap وممكن يختلف عن الأنسب لشاحنتك (جسور، حمولة خطرة، ممنوعات). الخروج عن المسار بيتحسب بعد 400 متر ولمدة 45 ثانية، وبيشتغل بس والتطبيق مفتوح.</p><button type="button" class="btn sm sec" onclick="closeT()">إغلاق</button>`;
  b.innerHTML=h}
-function opsX(t){const a=[],r=+t.rd;if(t.tr&&t.tr.dn){const m=+t.tr.rem;a.push('🧭 إلى '+esc(String(t.tr.dn).slice(0,40))+(isFinite(m)&&t.tr.rem!=null?' · باقي '+m+' كم':''))}if(isFinite(r)&&r>0)a.push('⏱️ قيادة متواصلة '+Math.floor(r/60)+':'+String(Math.floor(r%60)).padStart(2,'0'));return a.length?'<small style="display:block">'+a.join(' · ')+'</small>':''}
+function opsX(t){const a=[],r=+t.rd;if(t.tr&&t.tr.dn){const m=+t.tr.rem;a.push('🧭 إلى '+esc(String(t.tr.dn).slice(0,40))+(isFinite(m)&&t.tr.rem!=null?' · باقي '+m+' كم':''))}if(isFinite(r)&&r>0)a.push('⏱️ قيادة متواصلة (تقدير) '+Math.floor(r/60)+':'+String(Math.floor(r%60)).padStart(2,'0'));return a.length?'<small style="display:block">'+a.join(' · ')+'</small>':''}
 
 
 /* ---- v16: nearest workshops (ops) ---- */
