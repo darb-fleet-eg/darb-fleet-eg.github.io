@@ -324,7 +324,7 @@ if(ROLE=='car'){ST.fleet='';ST.name='ملاكي';ST.role='car';ST.cargo='';if(!S
 function cpCopy(k){const t=k=='m'?MGR:FLEET;navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>banner('✅','تم النسخ',false,false))}
 function showCodes(){return new Promise(r=>{$('cp_m').textContent=MGR;$('cp_d').textContent=FLEET;$('codesPg').style.display='flex';$('cp_ok').onclick=()=>{$('codesPg').style.display='none';delete ST.fresh;save();r()}})}
 
-const VERN=31;
+const VERN=32;
 ['tlist','elist','rlist'].forEach(id=>{const e=document.getElementById(id);if(!e)return;const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');let last='';Object.defineProperty(e,'innerHTML',{configurable:true,get(){return d.get.call(e)},set(v){if(v===last)return;last=v;d.set.call(e,v)}})});
 const hq=(o)=>JSON.stringify(o);
 async function ensureM(){try{await fetch(FB+'/dr/'+FLEET+'/m.json',{method:'PUT',body:hq(MGR)})}catch(e){}}
@@ -689,7 +689,7 @@ async function wxTick(){if(wxBusy||demo||ROLE=='ops'||!gotFix||document.hidden)r
 setInterval(wxTick,60000);setTimeout(wxTick,8000);
 
 /* ---- v30: driving time and rest, trip, route deviation (advisory only) ---- */
-const REST={WARN:240,LIM:270,BRK:30},TRIP_DEV=400,TR={busy:0,res:[],lp:null,cum:null,cumFor:0,devT:0};
+const REST={WARN:240,LIM:270,BRK:45},TRIP_DEV=400,TR={busy:0,res:[],lp:null,cum:null,cumFor:0,devT:0};
 const fmtHM=ms=>{const m=Math.max(0,Math.floor(ms/60000));return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' س'};
 function R_(){return ST.rest||(ST.rest={d:0,t:0,sa:0,p:null,day:'',dd:0,w:0,lb:0,ra:0,sv:0})}
 function restMin(){return Math.round(R_().d/60000)}
@@ -702,7 +702,7 @@ function restTick(){if(demo)return;const R=R_(),n=Date.now(),td=new Date(n).toDa
  if(speed>=5){R.sa=0;const a=Math.min(dt,15000);R.d+=a;R.dd+=a}
  else{if(!R.sa)R.sa=n;if(n-R.sa>=REST.BRK*60000&&R.d>0){R.d=0;R.w=0;R.lb=n}}
  const m=R.d/60000;
- if(m>=REST.LIM){if(R.w<2){R.w=2;R.ra=n;banner('😴','قدت '+fmtHM(R.d)+' متواصلة. خد راحة '+REST.BRK+' دقيقة على الأقل في مكان آمن.',true);pushEv('rest','قاد '+fmtHM(R.d)+' متواصلة من غير راحة',true)}else if(n-R.ra>1200000){R.ra=n;banner('😴','لسه بتقود من '+fmtHM(R.d)+' من غير راحة. خد راحة في أقرب مكان آمن.',true)}}
+ if(m>=REST.LIM){if(R.w<2){R.w=2;R.ra=n;banner('😴','قدت '+fmtHM(R.d)+' متواصلة. خد راحة 45 دقيقة على الأقل في مكان آمن.',true);pushEv('rest','قاد '+fmtHM(R.d)+' متواصلة من غير راحة',true)}else if(n-R.ra>1200000){R.ra=n;banner('😴','لسه بتقود من '+fmtHM(R.d)+' من غير راحة. خد راحة في أقرب مكان آمن.',true)}}
  else if(m>=REST.WARN&&R.w<1){R.w=1;banner('⏱️','قدت '+fmtHM(R.d)+' متواصلة. جهّز نفسك لراحة قريب في مكان آمن.',false)}
  if(n-R.sv>10000){R.sv=n;save()}}
 function xy(p,l0){return[p[1]*111320*Math.cos(l0*Math.PI/180),p[0]*110540]}
@@ -745,7 +745,7 @@ function openT(){tRender();$('tsheet').classList.add('on')}
 function closeT(){$('tsheet').classList.remove('on')}
 function tRender(msg){const R=R_(),t=tripA(),b=$('tbody');if(!b)return;
  let h='<h3>🧭 الرحلة وساعات القيادة</h3>';
- h+=`<div class="card" style="padding:12px;margin-bottom:10px"><b>⏱️ قيادة متواصلة (تقدير): ${fmtHM(R.d)}</b><div style="font-size:13px;color:var(--mu);line-height:1.8">النهارده: ${fmtHM(R.dd)}${R.lb?' · آخر راحة: '+hhmm(R.lb):''}<br>بينبهك بعد ${REST.WARN/60} ساعات، وبعد ${REST.LIM/60} ساعة ونص بينبهك تاني ويبلّغ غرفة العمليات. ده تقدير من الـGPS مش إثبات راحة ولا التزام بقواعد ساعات القيادة. العداد بيرجع للصفر بعد وقوف ${REST.BRK} دقيقة، وده مش معناه إنك ارتحت فعلا. التزم بالقانون وتعليمات شركتك. بيحسب بس والتطبيق مفتوح والـGPS شغال.</div></div>`;
+ h+=`<div class="card" style="padding:12px;margin-bottom:10px"><b>⏱️ قيادة متواصلة (تقدير): ${fmtHM(R.d)}</b><div style="font-size:13px;color:var(--mu);line-height:1.8">النهارده: ${fmtHM(R.dd)}${R.lb?' · اتصفّر الساعة '+hhmm(R.lb)+' بعد وقوف '+REST.BRK+' دقيقة (تقدير، مش إثبات راحة)':''}<br>بينبهك بعد ${REST.WARN/60} ساعات، وبعد ${REST.LIM/60} ساعة ونص بينبهك تاني ويبلّغ غرفة العمليات. ده تقدير من الـGPS مش إثبات راحة ولا التزام بقواعد ساعات القيادة. العداد بيرجع للصفر بعد وقوف ${REST.BRK} دقيقة، وده مش معناه إنك ارتحت فعلا. التزم بالقانون وتعليمات شركتك. بيحسب بس والتطبيق مفتوح والـGPS شغال.</div></div>`;
  if(t){const rem=t.pr!=null?t.pr:t.rd;h+=`<div class="card" style="padding:12px;margin-bottom:10px"><b>🧭 رحلتك إلى ${esc(t.dn)}</b><div style="font-size:13px;color:var(--mu);line-height:1.8">بدأت ${hhmm(t.s)}${rem?' · باقي حوالي '+fmtD(rem):''} · قطعت حوالي ${((t.dr||0)/1000).toFixed(1)} كم${t.rt&&t.rt.length>1?'':'<br>مفيش مسار محسوب، فمفيش تنبيه خروج عن المسار.'}${t.off?'<br>تنبيهات خروج عن المسار: '+t.off:''}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn sm sec" onclick="tripReroute()">🔄 احسب مسار جديد</button><button type="button" class="btn sm" onclick="tripEnd(false)">إنهاء الرحلة</button></div></div>`}
  else h+=`<div class="card" style="padding:12px;margin-bottom:10px"><b>🧭 رحلة جديدة</b><div style="display:flex;gap:8px;margin-top:8px"><input class="in" id="tdest" placeholder="الوجهة (مثلا: الإسكندرية)" maxlength="80" style="flex:1;margin:0"><button type="button" class="btn sm" onclick="tSearch()">دوّر</button></div><div id="tres"></div></div>`;
  const L=(ST.tl||[]).slice(0,3);if(L.length)h+='<div style="font-size:13px;color:var(--mu);line-height:1.9;margin-bottom:8px">آخر رحلات: '+L.map(x=>esc(x.dn)+' ('+x.dr+' كم'+(x.ok?'، وصل':'')+')').join(' · ')+'</div>';
