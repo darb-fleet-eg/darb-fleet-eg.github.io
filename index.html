@@ -163,6 +163,7 @@ html{-webkit-text-size-adjust:100%}
  <select class="in" id="cargo0" aria-label="نوع الحمولة"><option>وقود (فئة 3)</option><option>غاز (فئة 2)</option><option>مواد كيماوية (فئة 8)</option><option>حمولة عامة</option></select>
  <button type="button" class="btn" onclick="finishSetup()" style="margin-top:10px">ابدأ</button>
  <button type="button" class="btn sec" onclick="startDemo()" style="font-size:14px">تجربة بدون أسطول (محاكاة، بيانات غير حقيقية)</button>
+ <button type="button" class="btn sec" onclick="owOpen()" style="background:none;border:0;color:var(--mu);font-size:13px;min-height:0;padding:6px">🔑 دخول المالك</button>
 </div>
 
 <div class="full scroll" id="codesPg" style="display:none">
@@ -177,6 +178,25 @@ html{-webkit-text-size-adjust:100%}
  <p class="t" style="margin-top:10px">اللي معاه كود المدير يشوف شاحنات شركتك. اللي معاه كود السواقين يقدر يظهر كشاحنة في شركتك. الكودين هتلاقيهم برضه في الإعدادات.</p>
  <button type="button" class="btn" id="cp_ok" style="margin-top:10px">حفظت الكودين، كمّل لغرفة العمليات</button>
 </div>
+<div class="full" id="ownLogin" style="display:none;z-index:6200">
+ <h2>🔑 دخول المالك</h2>
+ <p class="t" style="font-size:14px">الكود ده لصاحب التطبيق بس.</p>
+ <input class="in codebox" id="owcode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="كود المالك">
+ <button type="button" class="btn" id="owgo" onclick="owGo()">دخول</button>
+ <button type="button" class="btn sec" onclick="$('ownLogin').style.display='none'">إلغاء</button>
+</div>
+<div class="full scroll" id="ownPg" style="display:none;z-index:6200">
+ <h2>🔑 لوحة المالك</h2>
+ <div class="seg" style="max-width:560px"><button type="button" class="on" onclick="owLoad()">🔄 تحديث</button><button type="button" onclick="owClose()">خروج</button></div>
+ <div id="owdev" style="font-size:14px;color:var(--mu)"></div>
+ <div id="owlist" style="width:100%;max-width:560px"></div>
+</div>
+<div class="full" id="offPg" style="display:none;z-index:7000">
+ <h2>⛔ الشركة موقوفة</h2>
+ <p class="t">حساب شركتك على درب متوقف دلوقتي. كلّم صاحب التطبيق لو محتاج ترجع تشتغل.</p>
+ <button type="button" class="btn" onclick="offExit()">خروج</button>
+</div>
+
 <div class="full scroll" id="logPg" style="display:none;justify-content:flex-start">
  <h2>سجل الحوادث</h2>
  <div class="seg" id="lgsel"><button type="button" class="on" onclick="lgR(1)">النهارده</button><button type="button" onclick="lgR(7)">آخر 7 أيام</button><button type="button" onclick="lgR(0)">الكل</button></div>
@@ -281,6 +301,7 @@ html{-webkit-text-size-adjust:100%}
    <p>مفيش حساسات حرارة حمولة أو ضغط كاوتش أو بيانات موتور من غير أجهزة خارجية.</p></div>
   <div class="card"><h4>تثبيت التطبيق على الموبايل</h4><p id="instp">أندرويد (كروم): قائمة ⋮ ثم "تثبيت التطبيق". آيفون (سفاري): زرار المشاركة ثم "إضافة إلى الشاشة الرئيسية". بعد التثبيت بيفتح زي أي تطبيق وبشاشة كاملة.</p></div>
   <div class="card"><h4>إصدار</h4><p>درب (نسخة تجريبية). التنبيهات مساعدة فقط ومش بديل لانتباه السائق.</p></div>
+  <button type="button" class="btn sec" style="background:none;border:0;color:var(--mu);font-size:13px;margin:4px auto 10px" onclick="owOpen()">🔑 دخول المالك</button>
  </div></section>
 
  <nav><button type="button" class="on" id="n0" onclick="tab(0)"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>السائق</button><button type="button" id="n1" onclick="tab(1)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 12l3-3 3 2 4-4"/></svg>غرفة العمليات</button><button type="button" id="n2" onclick="tab(2)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14 3h-4l-.6 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-.9c.6.5 1.3.9 2 1.2L10 21h4l.6-2.6c.7-.3 1.4-.7 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg>الإعدادات</button></nav>
@@ -337,7 +358,7 @@ if(ROLE=='car'){ST.fleet='';ST.name='ملاكي';ST.role='car';ST.cargo='';if(!S
 function cpCopy(k){const t=k=='m'?MGR:FLEET;navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>banner('✅','تم النسخ',false,false))}
 function showCodes(){return new Promise(r=>{$('cp_m').textContent=MGR;$('cp_d').textContent=FLEET;$('codesPg').style.display='flex';$('cp_ok').onclick=()=>{$('codesPg').style.display='none';delete ST.fresh;save();r()}})}
 
-const VERN=33;
+const VERN=34;
 ['tlist','elist','rlist'].forEach(id=>{const e=document.getElementById(id);if(!e)return;const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');let last='';Object.defineProperty(e,'innerHTML',{configurable:true,get(){return d.get.call(e)},set(v){if(v===last)return;last=v;d.set.call(e,v)}})});
 const hq=(o)=>JSON.stringify(o);
 async function ensureM(){try{await fetch(FB+'/dr/'+FLEET+'/m.json',{method:'PUT',body:hq(MGR)})}catch(e){}}
@@ -478,7 +499,7 @@ function net(ok){$('ndot').className='dot '+(ok?'ok':'bad');$('ntxt').textConten
 function startFleet(){if(!live)return;
  if(ROLE=='ops')ensureTrucks()
  stream(FB+'/f2/'+FLEET+'/events.json?orderBy="$key"&limitToLast='+(ROLE=='ops'?500:40),()=>events,v=>{events=v&&typeof v=='object'?v:{}},()=>{Object.keys(events).forEach(k=>{events[k].k=k});onEvents()})}
-function ensureTrucks(){if(!live||trucksOn)return;trucksOn=true;stream(FB+'/f2/'+FLEET+'/trucks.json',()=>trucks,v=>{trucks=v&&typeof v=='object'?v:{}},()=>{fleetLoaded=true;renderOps()})}
+function ensureTrucks(){if(!live||trucksOn)return;trucksOn=true;stream(FB+'/f2/'+FLEET+'/trucks.json',()=>trucks,v=>{v=v&&typeof v=='object'?v:{};if(v.__off){delete v.__off;offKick()}trucks=v},()=>{fleetLoaded=true;renderOps();ownReg()})}
 function onEvents(){Object.values(events).forEach(v=>{if(seenEv[v.k])return;seenEv[v.k]=1;if(Date.now()-v.ts>6*3600e3)return;
   if(v.lat!=null&&!evMk[v.k]&&opsmap){const e=EVT[v.type]||['⚠️',''];evMk[v.k]=1;[map,opsmap].forEach(m=>{const mk=L.marker([v.lat,v.lon],{icon:L.divIcon({html:`<div class="mk" style="background:#b91c1c">${e[0]}</div>`,className:'',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(m).bindPopup(`${e[0]} ${esc(v.text)}<br><small>${esc(v.truck)} · ${hhmm(v.ts)}</small>`);if(v.type=='fog'){const ttl=5400e3-(Date.now()-v.ts);if(ttl<=0)mk.remove();else setTimeout(()=>mk.remove(),ttl)}})}
   if(v.truck!==TNAME&&Date.now()-v.ts<30000&&v.type!='info'&&v.type!='traffic'&&(ROLE=='driver'||['sos','crash','tow','impact','hazard'].includes(v.type))){const e=EVT[v.type]||['⚠️'];banner(e[0],'تنبيه من '+v.truck+': '+v.text,['sos','crash','impact'].includes(v.type))}});checks();renderOps()}
@@ -622,13 +643,95 @@ function stopsCheck(){const L=stopList(),keep={};
   if(d<1000&&cool('sb'+x.id,240000)){cool('sa'+x.id,600000);banner('🚧',t+fmtD(d)+'. هدّي واحترس.',true)}else if(d>=1000&&cool('sa'+x.id,600000))banner('🚧',t+fmtD(d)+'. هدّي واحترس.',true)})}
 function L2(x){return L.marker([x.la,x.lo],{icon:L.divIcon({html:'<div class="mk" style="background:#ea580c">🚧</div>',className:'',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(map).bindPopup('🚧 شاحنة واقفة على الطريق<br><small>بلاغ تلقائي من تطبيق درب · '+hhmm(x.ts)+' · غير مؤكد</small>')}
 setInterval(stopsCheck,5000);
+/* ---------- owner console + company status (v34) ---------- */
+const OW_STORE='95x74dxezuewrjgbbemqmrmm';
+const OW_PUB='MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvW7bXIHxLAZDF3iy2cCIW3p6Jw+o5tYQSX5B/GSYyUKiDLuHSeYwSeWbU0/FM5q5aqJ5xT5m0TaOx73SB4JQLruUcpIG5+CtW08eoB+uNLIJMWHryp2gLN8FZMe5hbYofmLBLesCOxyxHviccc0vCGsOr0dStGLG+R3yW5vb0tFCwpM74YVeYFdPMJnal95bRcpdqG5DG3lQR41H6Rez97F+eDoN6CO/RyaxeCQ0RbdlI8EVKHSdx5swy0glIUxOEylbnZwoRnWNbUzwn2kfndzSDkyvMLpCUoe4EfW9Zf+J+KOUe1g0VYznagTdgdjhPyELXZ12L4Wr1TL6SYdT8QIDAQAB';
+let OWKEY=null,OWPUB=null,OFFK=0,owPingT=0,owRegT=0,owRows=[];
+const owEnc=new TextEncoder(),owDec=new TextDecoder();
+const owB64b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const owB64s=b=>btoa(Array.from(new Uint8Array(b),x=>String.fromCharCode(x)).join(''));
+function owOpen(){if(!window.crypto||!crypto.subtle){dlg('المتصفح ده مش بيدعم الحماية المطلوبة. افتح درب من كروم أو سفاري المحدث.');return}$('owcode').value='';$('ownLogin').style.display='flex'}
+function owClose(){$('ownPg').style.display='none';$('owcode').value='';OWKEY=null;owRows=[]}
+async function owUnlock(code){
+ const r=await fetch(FB+'/f2/'+OW_STORE+'/events/key.json',{cache:'no-store'});
+ const k=await r.json();if(!k||!k.c)throw new Error('nokey');
+ const km=await crypto.subtle.importKey('raw',owEnc.encode(code),'PBKDF2',false,['deriveKey']);
+ const ak=await crypto.subtle.deriveKey({name:'PBKDF2',salt:owB64b(k.s),iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+ const jwk=JSON.parse(owDec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:owB64b(k.n)},ak,owB64b(k.c))));
+ OWKEY=await crypto.subtle.importKey('jwk',jwk,{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt'])}
+async function owGo(){
+ const c=$('owcode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+ if(c.length<16){dlg('الكود قصير. راجع الكود وجرب تاني.');return}
+ const b=$('owgo');b.disabled=true;b.textContent='بنفتح...';
+ let ok=true;try{await owUnlock(c)}catch(e){ok=false}
+ b.disabled=false;b.textContent='دخول';
+ if(!ok){dlg('الكود غلط. اتأكد منه وجرب تاني.');return}
+ $('ownLogin').style.display='none';$('ownPg').style.display='flex';owLoad()}
+async function owLoad(){
+ $('owlist').innerHTML='<div class="empty">⏳ بنحمّل الشركات...</div>';$('owdev').textContent='';
+ let all={};
+ try{const r=await fetch(FB+'/f2/'+OW_STORE+'/events.json?orderBy="$key"&limitToLast=500',{cache:'no-store'});all=await r.json()||{}}catch(e){}
+ const cos=[],devs=[];
+ for(const v of Object.values(all)){
+  if(!v||typeof v!=='object')continue;
+  if(v.type==='co'&&v.ec){try{const j=JSON.parse(owDec.decode(await crypto.subtle.decrypt({name:'RSA-OAEP'},OWKEY,owB64b(v.ec))));if(j&&j.m&&j.d)cos.push(j)}catch(e){}}
+  else if(v.type==='p'&&v.ts)devs.push(v)}
+ const now=Date.now(),lv=devs.filter(d=>now-d.ts<130000);
+ $('owdev').innerHTML='📱 أجهزة متصلة دلوقتي: <b style="color:var(--gr);font-size:18px">'+lv.length+'</b> <span style="font-size:12px">(إجمالي الأجهزة اللي فتحت التطبيق: '+devs.length+')</span>';
+ await Promise.all(cos.map(async c=>{try{const o=await (await fetch(FB+'/f2/'+c.d+'/trucks/__off.json',{cache:'no-store'})).json();c.off=!!o}catch(e){c.off=false}}));
+ owRows=cos.sort((a,b)=>(b.t||0)-(a.t||0));owRender()}
+function owRender(){
+ const L=owRows;
+ $('owlist').innerHTML=L.length?L.map((c,i)=>{
+  const dt=c.t?new Date(c.t).toLocaleDateString('ar-EG'):'—';
+  return '<div class="card" style="padding:12px;margin-bottom:10px;text-align:start">'
+   +'<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:16px">'+esc(c.nm||'بدون اسم')+'</b><span class="tag '+(c.off?'t-bad':'t-ok')+'">'+(c.off?'موقوفة':'شغالة')+'</span></div>'
+   +'<div style="margin-top:8px;font-size:12px;color:var(--mu)">كود المدير</div>'
+   +'<div class="codebox" style="font-size:13px;text-align:left;direction:ltr;padding:8px;background:var(--p1);border:1px solid var(--ln);border-radius:10px;user-select:all;word-break:break-all;color:var(--tx)">'+esc(c.m)+'</div>'
+   +'<div style="margin-top:8px;font-size:13px;color:var(--mu)">🚛 '+(c.tn|0)+' عربية · بدأت '+dt+'</div>'
+   +'<button type="button" class="btn sm '+(c.off?'':'sec')+'" style="margin-top:10px;width:100%" onclick="owToggle('+i+')">'+(c.off?'▶ تشغيل الشركة':'⏸ إيقاف الشركة')+'</button>'
+   +'</div>'}).join(''):'<div class="empty">مفيش شركات مسجلة لسه.<br>الشركة بتظهر هنا أول ما مديرها يفتح غرفة العمليات بالنسخة دي.</div>'}
+async function owToggle(i){
+ const c=owRows[i];if(!c)return;
+ const off=!c.off;
+ if(!await ask(off?'توقف شركة "'+(c.nm||'')+'"؟ المدير والسواقين مش هيقدروا يدخلوا.':'ترجّع تشغّل شركة "'+(c.nm||'')+'"؟'))return;
+ try{
+  const r=await fetch(FB+'/f2/'+c.d+'/trucks/__off.json',{method:off?'PUT':'DELETE',body:off?JSON.stringify({off:1,ts:Date.now(),did:'owner',lat:0,lon:0}):undefined});
+  if(!r.ok)throw 1;
+  c.off=off;owRender();
+ }catch(e){dlg('معرفناش نغيّر الحالة دلوقتي. اتأكد من النت وجرب تاني.')}}
+async function ownReg(){
+ if(!live||ROLE!='ops'||demo)return;
+ const n=Date.now();if(n-owRegT<300000)return;owRegT=n;
+ try{
+  if(!OWPUB)OWPUB=await crypto.subtle.importKey('spki',owB64b(OW_PUB),{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
+  const tn=Object.keys(trucks||{}).filter(k=>trucks[k]&&trucks[k].ts).length;
+  const ec=owB64s(await crypto.subtle.encrypt({name:'RSA-OAEP'},OWPUB,owEnc.encode(JSON.stringify({m:MGR,d:FLEET,nm:ST.name||'',t:ST.t0||0,tn}))));
+  const h=new Uint8Array(await crypto.subtle.digest('SHA-256',owEnc.encode(FLEET)));
+  const id='c_'+Array.from(h).slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('');
+  await fbPut('/f2/'+OW_STORE+'/events/'+id,{ts:n,type:'co',ec});
+ }catch(e){}}
+function ownPing(){
+ if(!live||demo)return;
+ const n=Date.now();if(n-owPingT<45000)return;owPingT=n;
+ fbPut('/f2/'+OW_STORE+'/events/p_'+DID,{ts:n,type:'p',r:ROLE});
+ if(ROLE=='driver')fetch(FB+'/f2/'+FLEET+'/trucks/__off.json',{cache:'no-store'}).then(r=>r.json()).then(o=>{if(o)offKick()}).catch(()=>{})}
+setInterval(ownPing,20000);
+function offKick(){if(OFFK)return;OFFK=1;live=false;$('offPg').style.display='flex'}
+function offExit(){delete ST.fleet;delete ST.dcache;save();location.reload()}
+
 /* ---------- boot ---------- */
 async function boot(isDemo,gest){demo=isDemo;FLEET=ST.fleet||'';MGR='';TNAME=ST.name||'سائق';ROLE=ST.role||'driver';live=FLEET.length>=12&&!demo&&ROLE!='car';
- if(live&&ROLE=='ops'){MGR=FLEET;let d=null,bad=false;try{const c=await (await fetch(FB+'/co/'+MGR+'.json')).json();if(c&&c.d)d=c.d;else bad=true}catch(e){d=ST.dcache||null}if(bad||!d){dlg('كود المدير ده مش موجود أو غلط. اكتب كود المدير الصح.');delete ST.fleet;delete ST.dcache;save();$('setup').style.display='flex';showSetup();return}FLEET=d;ST.dcache=d;save();if(ST.fresh)await showCodes()}
- if(live&&ROLE=='driver'){try{const t=await (await fetch(FB+'/f2/'+FLEET+'/trucks/'+encodeURIComponent(TNAME)+'.json')).json();if(t&&t.error){dlg('كود السواقين ده مش صحيح أو متوقف. اطلب كود السواقين من مديرك (مش كود المدير).');delete ST.fleet;save();$('setup').style.display='flex';showSetup();return}if(t&&t.did&&t.did!==DID&&Date.now()-t.ts<90000){dlg('الاسم ده شغال دلوقتي على جهاز تاني. اختار اسم مختلف للشاحنة.');delete ST.name;save();$('setup').style.display='flex';showSetup();return}}catch(e){}}
+ if(live&&ROLE=='ops'){MGR=FLEET;let d=null,bad=false;try{const c=await (await fetch(FB+'/co/'+MGR+'.json')).json();if(c&&c.d){d=c.d;if(c.t)ST.t0=c.t}else bad=true}catch(e){d=ST.dcache||null}if(bad||!d){dlg('كود المدير ده مش موجود أو غلط. اكتب كود المدير الصح.');delete ST.fleet;delete ST.dcache;save();$('setup').style.display='flex';showSetup();return}FLEET=d;ST.dcache=d;save();
+  let off=null;try{off=await (await fetch(FB+'/f2/'+FLEET+'/trucks/__off.json',{cache:'no-store'})).json()}catch(e){}
+  if(off){dlg('الشركة دي متوقفة من إدارة درب. كلّم صاحب التطبيق لو محتاج ترجع.');delete ST.fleet;delete ST.dcache;save();$('setup').style.display='flex';showSetup();return}
+  if(ST.fresh)await showCodes()}
+ if(live&&ROLE=='driver'){try{const t=await (await fetch(FB+'/f2/'+FLEET+'/trucks/'+encodeURIComponent(TNAME)+'.json')).json();if(t&&t.error){dlg('كود السواقين ده مش صحيح أو متوقف. اطلب كود السواقين من مديرك (مش كود المدير).');delete ST.fleet;save();$('setup').style.display='flex';showSetup();return}if(t&&t.did&&t.did!==DID&&Date.now()-t.ts<90000){dlg('الاسم ده شغال دلوقتي على جهاز تاني. اختار اسم مختلف للشاحنة.');delete ST.name;save();$('setup').style.display='flex';showSetup();return}}catch(e){}
+  let off=null;try{off=await (await fetch(FB+'/f2/'+FLEET+'/trucks/__off.json',{cache:'no-store'})).json()}catch(e){}
+  if(off){dlg('الشركة دي متوقفة من إدارة درب. كلّم مديرك.');delete ST.fleet;save();$('setup').style.display='flex';showSetup();return}}
  $('app').classList.add('on');initMaps();net(navigator.onLine);applyRole();fillSet();
  if(ROLE=='ops'){tab(1);$('n0').style.display='none';$('gpsp').style.display='none'}else{tab(0);if(ROLE!='car')motionInit(gest);wakeLock();demo?startSim():startGPS();startStops()}
- if(live){startFleet();if(ROLE=='driver'){const jk=FLEET+'|'+TNAME;if(ST.jk!==jk||Date.now()-(ST.jt||0)>43200000){ST.jk=jk;ST.jt=Date.now();save();setTimeout(()=>pushEv('info','انضم للأسطول',false),1500)}}}
+ if(live){startFleet();ownPing();if(ROLE=='driver'){const jk=FLEET+'|'+TNAME;if(ST.jk!==jk||Date.now()-(ST.jt||0)>43200000){ST.jk=jk;ST.jt=Date.now();save();setTimeout(()=>pushEv('info','انضم للأسطول',false),1500)}}}
  if(!ST.ackTest)setTimeout(showTest,600);
  if(ROLE!='ops'&&!ST.guideSeen&&!demo){ST.guideSeen=1;save();setTimeout(()=>banner('📘','اقرأ دليل التشغيل من الإعدادات علشان التطبيق يفضل شغال وإنت سايق',false,false),7000)}
  if($('gd_st'))$('gd_st').textContent=('wakeLock' in navigator)?'المتصفح ده بيدعم إبقاء الشاشة منورة (فعّله من الإعدادات).':'المتصفح ده مبيدعمش إبقاء الشاشة منورة تلقائي، خلّيها منورة بإيدك.';
