@@ -116,7 +116,7 @@ nav button.on{color:var(--gr)}
 
 #cdlg{position:fixed;inset:0;z-index:6600;background:#000a;display:none;align-items:center;justify-content:center;padding:24px}#cdlg.on{display:flex}
 #cdlg>div{background:var(--p1);border:1px solid var(--ln);border-radius:18px;padding:18px 16px;max-width:380px;width:100%;text-align:center;box-shadow:0 12px 40px #000c}#cdlg p{margin:0 0 14px;line-height:1.9;font-size:15px}
-#inst{position:fixed;left:10px;right:10px;bottom:calc(76px + var(--sa,0px));z-index:4000;padding:12px 14px;border-radius:16px;background:var(--p1);border:1px solid var(--ln);box-shadow:0 8px 30px #000a;font-size:14px;line-height:1.8}#inst b{display:block;font-size:15px}
+#inst{position:static;margin:6px 12px 0;padding:10px 14px;border-radius:16px;background:var(--p1);border:1px solid var(--ln);box-shadow:0 4px 16px #0006;font-size:14px;line-height:1.7;flex:0 0 auto}#inst b{display:block;font-size:15px}
 .btn{min-height:46px}.btn.sm{min-height:42px}
 .chip,nav button,.seg button{min-height:40px}
 body{touch-action:manipulation}
@@ -253,7 +253,6 @@ html{-webkit-text-size-adjust:100%}
  <button type="button" class="btn" onclick="permGo()">فاهم، اطلب الإذن</button>
  <button type="button" class="btn sec" onclick="$('permPg').style.display='none'" style="font-size:14px">مش دلوقتي</button>
 </div>
-<div id="inst" style="display:none"><b>ثبّت درب على موبايلك</b><span id="instt"></span><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn sm" id="instgo">تثبيت</button><button type="button" class="btn sm sec" onclick="instNo()">مش دلوقتي</button></div></div>
 <div class="full scroll" id="wsPg" style="display:none;z-index:6450;justify-content:flex-start">
  <h2>🛠 أقرب ورش صيانة</h2>
  <p class="t" id="wsfor" style="font-size:13px;margin:0"></p>
@@ -288,6 +287,7 @@ html{-webkit-text-size-adjust:100%}
    <button type="button" class="recenter" onclick="recenter()" aria-label="توسيط الخريطة على موقعك">⌖</button></div>
   <div class="pill" id="tfbar" style="margin:8px 12px 0;justify-content:center;border-radius:12px;background:var(--p2)"><span>🚦</span><span id="tf">حالة الطريق: بنجهزها...</span></div>
   <div class="pill" id="fogbar" style="display:none;margin:6px 12px 0;border-radius:12px;background:#334155;line-height:1.7;align-items:flex-start"><span>🌫️</span><span id="fogt"></span></div>
+  <div id="inst" style="display:none"><b>ثبّت درب على موبايلك</b><span id="instt"></span><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn sm" id="instgo">تثبيت</button><button type="button" class="btn sm sec" onclick="instNo()">مش دلوقتي</button></div></div>
   <div id="actions">
    <button type="button" class="b-sos sosprog" id="sosb" aria-label="طوارئ: دوس لأرقام النجدة، اضغط مطولًا لإرسال موقعك"><i></i><span class="i"><svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg></span>طوارئ</button>
    <button type="button" class="b-tow" onclick="tow()"><span class="i"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>ونش وصيانة</button>
@@ -382,7 +382,7 @@ if(ROLE=='car'){ST.fleet='';ST.name='ملاكي';ST.role='car';ST.cargo='';if(!S
 function cpCopy(k){const t=k=='m'?MGR:FLEET;navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>banner('✅','تم النسخ',false,false))}
 function showCodes(){return new Promise(r=>{$('cp_m').textContent=MGR;$('cp_d').textContent=FLEET;$('codesPg').style.display='flex';$('cp_ok').onclick=()=>{$('codesPg').style.display='none';delete ST.fresh;save();r()}})}
 
-const VERN=37;
+const VERN=38;
 ['tlist','elist','rlist'].forEach(id=>{const e=document.getElementById(id);if(!e)return;const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');let last='';Object.defineProperty(e,'innerHTML',{configurable:true,get(){return d.get.call(e)},set(v){if(v===last)return;last=v;d.set.call(e,v)}})});
 const hq=(o)=>JSON.stringify(o);
 async function ensureM(){try{await fetch(FB+'/dr/'+FLEET+'/m.json',{method:'PUT',body:hq(MGR)})}catch(e){}}
