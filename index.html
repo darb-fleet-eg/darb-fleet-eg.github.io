@@ -324,7 +324,7 @@ html{-webkit-text-size-adjust:100%}
    <p>💥 الصدمة والفرملة العنيفة من حساسات الموبايل وسرعة الـGPS. الحساسات حساسيتها مضبوطة بشكل عام ومحتاجة ضبط على شاحنتك.</p>
    <p>مفيش حساسات حرارة حمولة أو ضغط كاوتش أو بيانات موتور من غير أجهزة خارجية.</p></div>
   <div class="card"><h4>تثبيت التطبيق على الموبايل</h4><p id="instp">أندرويد (كروم): قائمة ⋮ ثم "تثبيت التطبيق". آيفون (سفاري): زرار المشاركة ثم "إضافة إلى الشاشة الرئيسية". بعد التثبيت بيفتح زي أي تطبيق وبشاشة كاملة.</p></div>
-  <div class="card"><h4>إصدار</h4><p>درب (نسخة تجريبية). التنبيهات مساعدة فقط ومش بديل لانتباه السائق. حدود السرعة المسجّلة من © مساهمو OpenStreetMap، رخصة ODbL، والملف متاح على rl-data.js.</p></div>
+  <div class="card"><h4>إصدار</h4><p>درب (نسخة تجريبية). التنبيهات مساعدة فقط ومش بديل لانتباه السائق. حدود السرعة المسجّلة من © مساهمو <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">OpenStreetMap</a>، ومتاحة برخصة <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">ODbL 1.0</a>. ملف البيانات المشتقة (بتاريخ بناء 2026-12-15): <a href="rl-data.js" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">rl-data.js</a>. دي حدود مسجّلة في الخريطة، مش لافتات متحقق منها ومش حدود شاحنات.</p></div>
   <button type="button" class="btn sec" style="background:none;border:0;color:var(--mu);font-size:13px;margin:4px auto 10px;min-height:36px;padding:8px 12px;line-height:1.4" onclick="owOpen()">🔑 دخول المالك</button>
  </div></section>
 
@@ -382,7 +382,7 @@ if(ROLE=='car'){ST.fleet='';ST.name='ملاكي';ST.role='car';ST.cargo='';if(!S
 function cpCopy(k){const t=k=='m'?MGR:FLEET;navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>banner('✅','تم النسخ',false,false))}
 function showCodes(){return new Promise(r=>{$('cp_m').textContent=MGR;$('cp_d').textContent=FLEET;$('codesPg').style.display='flex';$('cp_ok').onclick=()=>{$('codesPg').style.display='none';delete ST.fresh;save();r()}})}
 
-const VERN=41;
+const VERN=42;
 ['tlist','elist','rlist'].forEach(id=>{const e=document.getElementById(id);if(!e)return;const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');let last='';Object.defineProperty(e,'innerHTML',{configurable:true,get(){return d.get.call(e)},set(v){if(v===last)return;last=v;d.set.call(e,v)}})});
 const hq=(o)=>JSON.stringify(o);
 async function ensureM(){try{await fetch(FB+'/dr/'+FLEET+'/m.json',{method:'PUT',body:hq(MGR)})}catch(e){}}
