@@ -283,7 +283,7 @@ html{-webkit-text-size-adjust:100%}
    <div class="card nxt"><small id="nl">قدامك</small><div class="v" id="nv">الطريق خالي</div><div class="s" id="ns">مفيش رادار أو نقطة قريبة</div></div>
   </div>
   <div id="mapbox"><div id="map"></div><div class="mapload" id="mapload">بنحمّل الخريطة...</div>
-   <div class="layers"><button type="button" class="chip" data-l="T" onclick="lay('T')">🚦 الزحمة</button><button type="button" class="chip on" data-l="C" onclick="lay('C')">📷 رادارات</button><button type="button" class="chip on" data-l="K" onclick="lay('K')">🛑 تفتيش</button><button type="button" class="chip" data-l="B" onclick="lay('B')">💰 بوابات</button><button type="button" class="chip" onclick="openT()">🧭 رحلة</button><button type="button" class="chip" id="cM" style="display:none;border-color:var(--or)" onclick="motionAsk()">📳 فعّل حساس الصدمات</button></div>
+   <div class="layers"><button type="button" class="chip" data-l="T" onclick="lay('T')">🚦 الزحمة</button><button type="button" class="chip on" data-l="C" onclick="lay('C')">📷 رادارات</button><button type="button" class="chip on" data-l="K" onclick="lay('K')">🛑 تفتيش</button><button type="button" class="chip" data-l="B" onclick="lay('B')">💰 بوابات</button><button type="button" class="chip" onclick="openT()">🧭 رحلة</button><button type="button" class="chip" data-l="X" onclick="lay('X')">🚧 مزلقانات</button><button type="button" class="chip" id="cM" style="display:none;border-color:var(--or)" onclick="motionAsk()">📳 فعّل حساس الصدمات</button></div>
    <button type="button" class="recenter" onclick="recenter()" aria-label="توسيط الخريطة على موقعك">⌖</button></div>
   <div class="pill" id="tfbar" style="margin:8px 12px 0;justify-content:center;border-radius:12px;background:var(--p2)"><span>🚦</span><span id="tf">حالة الطريق: بنجهزها...</span></div>
   <div class="pill" id="fogbar" style="display:none;margin:6px 12px 0;border-radius:12px;background:#334155;line-height:1.7;align-items:flex-start"><span>🌫️</span><span id="fogt"></span></div>
@@ -297,7 +297,7 @@ html{-webkit-text-size-adjust:100%}
 
  <section class="view" id="v1"><div id="opsb"><div id="opsleft">
   <div class="kpis"><div class="card kpi"><b id="k1">0</b><small>شاحنات أونلاين</small></div><div class="card kpi"><b id="k2">0</b><small>مخالفات سرعة الآن</small></div><div class="card kpi"><b id="k3">0</b><small>بلاغات اليوم</small></div><div class="card kpi"><b id="k4">--</b><small>متوسط السرعة</small></div></div>
-  <div id="opsmapbox"><div id="opsmap"></div><div class="mapload" id="opsload">بنحمّل الخريطة...</div><div class="layers"><button type="button" class="chip" onclick="renderOps.fit=0;renderOps()">🎯 كل الشاحنات</button><button type="button" class="chip" data-l="T" onclick="lay('T')">🚦 الزحمة</button><button type="button" class="chip on" data-l="C" onclick="lay('C')">📷 رادارات</button><button type="button" class="chip on" data-l="K" onclick="lay('K')">🛑 تفتيش</button><button type="button" class="chip" data-l="B" onclick="lay('B')">💰 بوابات</button></div></div></div>
+  <div id="opsmapbox"><div id="opsmap"></div><div class="mapload" id="opsload">بنحمّل الخريطة...</div><div class="layers"><button type="button" class="chip" onclick="renderOps.fit=0;renderOps()">🎯 كل الشاحنات</button><button type="button" class="chip" data-l="T" onclick="lay('T')">🚦 الزحمة</button><button type="button" class="chip on" data-l="C" onclick="lay('C')">📷 رادارات</button><button type="button" class="chip on" data-l="K" onclick="lay('K')">🛑 تفتيش</button><button type="button" class="chip" data-l="B" onclick="lay('B')">💰 بوابات</button><button type="button" class="chip" data-l="X" onclick="lay('X')">🚧 مزلقانات</button></div></div></div>
   <div id="side"><div class="sh"><span>📅 التجديدات</span><button type="button" class="chip" style="pointer-events:auto;font-size:13px" onclick="openRem()">إدارة المواعيد</button></div><div id="rlist"></div><div class="sh"><span>الشاحنات</span><span id="fcode" class="pill" style="font-size:13px"></span></div><div id="tlist"></div>
    <div class="sh"><span>آخر الأحداث</span><span style="display:flex;gap:6px"><button type="button" class="chip" style="pointer-events:auto;font-size:13px" onclick="openLog()">📋 سجل الحوادث</button><button type="button" class="chip" style="pointer-events:auto;font-size:13px" onclick="exportCsv()">⬇ CSV</button></span></div><div id="elist"></div></div></div>
  </section>
@@ -317,14 +317,14 @@ html{-webkit-text-size-adjust:100%}
   <div class="card" id="fbcard"><h4>🛠 بلّغ عن مشكلة</h4><p style="font-size:13px;color:var(--mu);line-height:1.8">دي نسخة تجريبية. اكتب اللي حصل (إيه اللي مشتغلش، فين، وإمتى). بنبعت معاه نوع الجهاز ونسخة التطبيق ودورك، من غير موقعك. متكتبش بيانات شخصية أو أكواد.</p><textarea id="fbtxt" class="in" maxlength="600" rows="4" style="width:100%;resize:vertical" placeholder="مثال: التنبيه مجاش عند رادار الطريق الدائري الساعة 3"></textarea><button type="button" class="btn sm" style="margin-top:8px" onclick="sendFb()">إرسال البلاغ</button><p id="fbst" style="font-size:13px;margin-top:6px"></p></div>
   <div class="card" id="guidecard"><h4>📘 دليل التشغيل</h4><details><summary style="cursor:pointer;font-weight:700">إزاي أخلي التطبيق يفضل شغال وأنا سايق</summary><div style="font-size:14px;line-height:1.9;margin-top:8px">• سيب التطبيق مفتوح على الشاشة وخلي الشاشة منورة. لو قفلت الشاشة أو فتحت تطبيق تاني، التتبع والتنبيهات بتقف.<br>• ركّب التطبيق على الشاشة الرئيسية (من قايمة المتصفح: إضافة إلى الشاشة الرئيسية).<br>• الموقع: اسمح بالموقع الدقيق أثناء استخدام التطبيق.<br>• أندرويد: من إعدادات الموبايل خلّي بطارية المتصفح "بدون قيود" وقفّل توفير الطاقة، ومتقفلش التطبيق بالسحب من الشاشات الأخيرة.<br>• آيفون: افتحه من Safari، وقفّل وضع الطاقة المنخفضة، وخلّي القفل التلقائي "أبدًا" أثناء الرحلة.<br>• ثبّت الموبايل في حامل وشغّل الصوت. الشاحن بيساعد لأن التتبع بيستهلك بطارية.<br>• الأسطول والزحمة محتاجين نت. الرادارات المحفوظة بتشتغل من غير نت.<br>• التطبيق مساعد بس، مش بديل لانتباهك على الطريق.<br><span id="gd_st" style="color:var(--mu)"></span></div></details><p style="font-size:13px;color:var(--mu);margin-top:8px" id="verl"></p></div>
   <div class="card"><h4>مصادر البيانات (حقيقية)</h4>
-   <p>📷 الرادارات ونقاط التفتيش والبوابات وحدود السرعة: خريطة OpenStreetMap (بيانات مجتمع، بتتحدث على طول). مش قاعدة بيانات رسمية، فممكن تفوتها نقط جديدة أو متحركة.</p>
+   <p>📷 الرادارات ونقاط التفتيش والبوابات والمزلقانات وحدود السرعة: خريطة OpenStreetMap (بيانات مجتمع، بتتحدث على طول). المزلقانات والبوابات محفوظة جوّه التطبيق وبتشتغل من غير نت بعد أول تحميل. دي مواقع مسجّلة على الخريطة، مش تأكيد إن المزلقان أو البوابة مفتوحين دلوقتي، ومش قاعدة بيانات رسمية، فممكن تفوتها نقط جديدة أو متحركة.</p>
    <p>🌫️🌧️ تحذير الضباب والمطر: بيظهر بس لما مصدرين مستقلين يأكدوا نفس الحاجة في منطقتك دلوقتي (Open-Meteo وMET Norway)، أو في الضباب لما سواق قريب يبلّغ كمان. دي بيانات نماذج طقس للمنطقة، مش قياس على طريقك، فممكن يفوتها ضباب موضعي. بلاغات "ضباب هنا" من سواقين أسطولك بتختفي بعد ساعة ونص.</p>
    <p>🚦 الزحمة والحوادث: TomTom Traffic، بنقيس السرعة الفعلية قصاد السرعة الطبيعية على الطريق.</p>
    <p>📍 مواقع الشاحنات: GPS موبايل السائق لحظيًا. التطبيق لازم يكون مفتوح والشاشة منورة.</p>
    <p>💥 الصدمة والفرملة العنيفة من حساسات الموبايل وسرعة الـGPS. الحساسات حساسيتها مضبوطة بشكل عام ومحتاجة ضبط على شاحنتك.</p>
    <p>مفيش حساسات حرارة حمولة أو ضغط كاوتش أو بيانات موتور من غير أجهزة خارجية.</p></div>
   <div class="card"><h4>تثبيت التطبيق على الموبايل</h4><p id="instp">أندرويد (كروم): قائمة ⋮ ثم "تثبيت التطبيق". آيفون (سفاري): زرار المشاركة ثم "إضافة إلى الشاشة الرئيسية". بعد التثبيت بيفتح زي أي تطبيق وبشاشة كاملة.</p></div>
-  <div class="card"><h4>إصدار</h4><p>درب (نسخة تجريبية). التنبيهات مساعدة فقط ومش بديل لانتباه السائق. حدود السرعة المسجّلة من © مساهمو <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">OpenStreetMap</a>، ومتاحة برخصة <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">ODbL 1.0</a>. ملف البيانات المشتقة (بتاريخ بناء 2026-12-15): <a href="rl-data.js" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">rl-data.js</a>. دي حدود مسجّلة في الخريطة، مش لافتات متحقق منها ومش حدود شاحنات.</p></div>
+  <div class="card"><h4>إصدار</h4><p>درب (نسخة تجريبية). التنبيهات مساعدة فقط ومش بديل لانتباه السائق. حدود السرعة المسجّلة من © مساهمو <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">OpenStreetMap</a>، ومتاحة برخصة <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">ODbL 1.0</a>. ملفات البيانات المشتقة: <a href="rl-data.js" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">rl-data.js</a> (حدود سرعة، بناء 2026-12-15) و<a href="data.js" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">data.js</a> (رادارات وتفتيش وبوابات ومزلقانات، بناء 2026-12-16). دي حدود ومواقع مسجّلة في الخريطة، مش لافتات متحقق منها ومش حدود شاحنات.</p></div>
   <button type="button" class="btn sec" style="background:none;border:0;color:var(--mu);font-size:13px;margin:4px auto 10px;min-height:36px;padding:8px 12px;line-height:1.4" onclick="owOpen()">🔑 دخول المالك</button>
  </div></section>
 
@@ -340,7 +340,7 @@ const ST=(()=>{try{return JSON.parse(localStorage.darb||'{}')}catch(e){return{}}
 function save(){try{localStorage.darb=JSON.stringify(ST)}catch(e){}}
 let MGR='',GPSERR=false,wid=null,trucksOn=false,lastMove=0,trails={},trailL={},DID=(ST.did||(ST.did=Math.random().toString(36).slice(2,10))),map,opsmap,meM,pos=[30.0444,31.2357],speed=0,heading=null,gotFix=false,FLEET='',TNAME='',ROLE='driver',live=false,demo=false;
 let trucks={},events={},truckMk={},evMk={},seenEv={},lastPush=0,prevSp=null,prevT=0,lastMot=0,lastAlert={},followMe=true;
-const LAY={T:false,C:true,K:true,B:false},layG={};
+const LAY={T:false,C:true,K:true,B:false,X:false},layG={};
 const EVT={sos:['🆘','طوارئ'],brake:['🛑','فرملة عنيفة'],accel:['⚡','تسارع عنيف'],impact:['💥','صدمة'],motion:['〰️','حركة عنيفة'],hazard:['⚠️','بلاغ خطر'],traffic:['🚦','زحمة'],info:['ℹ️','معلومة'],crash:['🆘','صدمة بدون رد'],tow:['🛠️','طلب ونش'],checkpoint:['🛑','كمين / تفتيش'],radar:['📷','رادار متحرك'],closed:['⛔','طريق مغلق'],stopped:['🚧','مركبة واقفة'],bump:['〰️','مطب / حفرة'],fog:['🌫️','ضباب / رؤية سيئة'],rest:['😴','محتاج راحة'],offroute:['↩️','خرج عن المسار']};
 /* ---------- helpers ---------- */
 const hhmm=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
@@ -463,13 +463,13 @@ function initMaps(){map=mkMap('map',pos,13);opsmap=mkMap('opsmap',[30.0,31.4],8)
  map.on('load',()=>hideML('mapload'));opsmap.on('load',()=>hideML('opsload'));setTimeout(()=>hideML('mapload'),9000);setTimeout(()=>hideML('opsload'),9000);
  meM=L.marker(pos,{icon:L.divIcon({html:'<div class="me"></div>',className:'',iconSize:[22,22],iconAnchor:[11,11]}),zIndexOffset:900,keyboard:false}).addTo(map);
  map.on('dragstart',()=>{followMe=false});
- ['C','K','B'].forEach(k=>{layG[k]={map:L.layerGroup(),ops:L.layerGroup()}});
- applyLayers();map.on('moveend',drawPOI);opsmap.on('moveend',drawPOI)}
+ ['C','K','B','X'].forEach(k=>{layG[k]={map:L.layerGroup(),ops:L.layerGroup()}});
+ applyLayers();map.on('moveend',()=>{drawPOI();drawXC()});opsmap.on('moveend',()=>{drawPOI();drawXC()})}
 function recenter(){followMe=true;map.setView(pos,Math.max(map.getZoom(),15))}
 function lay(k){LAY[k]=!LAY[k];document.querySelectorAll('[data-l="'+k+'"]').forEach(b=>b.classList.toggle('on',LAY[k]));applyLayers()}
 let ttLayers=[];
-function applyLayers(){['C','K','B'].forEach(k=>{[['map',map],['ops',opsmap]].forEach(([n,m])=>{if(LAY[k]){layG[k][n].addTo(m)}else m.removeLayer(layG[k][n])})});
- ttLayers.forEach(l=>l.remove());ttLayers=[];if(LAY.T)[map,opsmap].forEach(m=>{const l=L.tileLayer('https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key='+TT_KEY,{opacity:.85,maxZoom:19,maxNativeZoom:16});l.addTo(m);ttLayers.push(l)});drawPOI()}
+function applyLayers(){['C','K','B','X'].forEach(k=>{[['map',map],['ops',opsmap]].forEach(([n,m])=>{if(LAY[k]){layG[k][n].addTo(m)}else m.removeLayer(layG[k][n])})});
+ ttLayers.forEach(l=>l.remove());ttLayers=[];if(LAY.T)[map,opsmap].forEach(m=>{const l=L.tileLayer('https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key='+TT_KEY,{opacity:.85,maxZoom:19,maxNativeZoom:16});l.addTo(m);ttLayers.push(l)});drawPOI();drawXC()}
 /* ---------- real POI data: OSM (baked + live Overpass tiles) ---------- */
 let POI=[],poiKey=new Set(),grid={};
 const BB=[[29.5,30.8,30.4,32.6],[30.4,29.5,31.6,32.0],[29.5,32.6,30.4,33.3]];
@@ -488,6 +488,22 @@ async function loadCell(ci0,cj0){if(ovBusy||Date.now()<ovFail||!gotFix)return;co
 try{JSON.parse(localStorage.darbPoi||'[]').forEach(addPOI)}catch(e){}
 const POIS={c:['📷','#f59e0b','رادار سرعة'],k:['🛑','#ef4444','نقطة تفتيش / كمين مسجل'],t:['💰','#64748b','بوابة / محصل']};
 function drawPOI(){if(!map)return;const lk={c:'C',k:'K',t:'B'};[['map',map],['ops',opsmap]].forEach(([n,m])=>{const b=m.getBounds().pad(.1),z=m.getZoom();Object.values(layG).forEach(g=>g[n].clearLayers());if(z<10)return;let c=0;for(const p of POI){if(!b.contains([p.la,p.lo]))continue;if(++c>700)break;const t=POIS[p.t];L.circleMarker([p.la,p.lo],{radius:z>13?8:5,color:'#0b1220',weight:2,fillColor:t[1],fillOpacity:1}).bindPopup(`${t[0]} ${t[2]}${p.m?'<br>الحد: '+p.m+' كم/س':''}<br><small style="color:#8a97b0">المصدر: OpenStreetMap</small>`).addTo(layG[lk[p.t]][n])}})}
+/* ---------- railway level crossings: static mapped points (OSM, bundled) ---------- */
+function drawXC(){if(!map)return;const XCA=window.RLXC||[];
+ [['map',map],['ops',opsmap]].forEach(([n,m])=>{
+  const g=layG.X&&layG.X[n];if(!g)return;g.clearLayers();if(!LAY.X)return;
+  const z=m.getZoom();if(z<12)return;
+  const bb=m.getBounds().pad(.05),S=bb.getSouth(),N=bb.getNorth(),W=bb.getWest(),E=bb.getEast(),ctr=m.getCenter();
+  const vis=[];
+  for(const p of XCA){const la=p[0],lo=p[1];if(la<S||la>N||lo<W||lo>E)continue;
+   const dy=la-ctr.lat,dx=lo-ctr.lng;vis.push([dy*dy+dx*dx,la,lo])}
+  vis.sort((a,b)=>a[0]-b[0]);
+  const cap=z>13?500:300;
+  for(let i=0;i<vis.length&&i<cap;i++){
+   L.circleMarker([vis[i][1],vis[i][2]],{radius:z>14?6:4,color:'#0b1220',weight:1.5,fillColor:'#a855f7',fillOpacity:.95})
+    .bindPopup('🚧 مزلقان سكة حديد مسجل<br><small style="color:#8a97b0">موقع على الخريطة من OpenStreetMap، مش تأكيد إنه مقفول دلوقتي</small>')
+    .addTo(g)}})}
+
 /* ---------- road speed limit (OSM) ---------- */
 let roadLim=null,lastRoadQ=0,lastRoadPos=null,rlIdx=null,gacc=null;
 function rlDecode(){if(rlIdx!==null)return rlIdx;const D=window.RLIM;if(!D||!D.w){rlIdx=[];return rlIdx}const out=[];
