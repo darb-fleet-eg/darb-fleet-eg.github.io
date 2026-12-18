@@ -280,7 +280,7 @@ html{-webkit-text-size-adjust:100%}
   <div id="hud">
    <div class="card spdc"><small>سرعتك</small><div class="spd" id="spd">0</div><div class="unit">كم/س</div></div>
    <div class="sign none" id="sign">--</div>
-   <div class="card nxt"><small id="nl">قدامك</small><div class="v" id="nv">الطريق خالي</div><div class="s" id="ns">مفيش رادار أو نقطة قريبة</div></div>
+   <div class="card nxt"><small id="nl">حالة الطريق</small><div class="v" id="nv">مش معروف</div><div class="s" id="ns">بنستنى الموقع</div></div>
   </div>
   <div id="mapbox"><div id="map"></div><div class="mapload" id="mapload">بنحمّل الخريطة...</div>
    <div class="layers"><button type="button" class="chip" data-l="T" onclick="lay('T')">🚦 الزحمة</button><button type="button" class="chip on" data-l="C" onclick="lay('C')">📷 رادارات</button><button type="button" class="chip on" data-l="K" onclick="lay('K')">🛑 تفتيش</button><button type="button" class="chip" data-l="B" onclick="lay('B')">💰 بوابات</button><button type="button" class="chip" onclick="openT()">🧭 رحلة</button><button type="button" class="chip" data-l="X" onclick="lay('X')">🚧 مزلقانات</button><button type="button" class="chip" id="cM" style="display:none;border-color:var(--or)" onclick="motionAsk()">📳 فعّل حساس الصدمات</button></div>
@@ -548,16 +548,37 @@ function roadLimit(){if(!gotFix)return;if(!rlOk()){if(roadLim!==null){roadLim=nu
  if(v!==roadLim){roadLim=v;checks()}}
 
 function effLimit(){const cap=ST.cap||70;return roadLim?Math.min(roadLim,cap):cap}
+/* ---------- road-status card: never claim a clear road without fresh evidence ---------- */
+const BAKEDT=Date.parse((window.BAKED_TS||'')+'T00:00:00Z');
+const ARMO=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function dShort(ms){const d=new Date(ms);if(!ms||isNaN(d.getTime()))return '';return d.getDate()+' '+ARMO[d.getMonth()]}
+function rdData(){
+ if(!gotFix)return{ok:false,why:'nofix'};
+ if(!fixFresh())return{ok:false,why:'stale'};
+ if(gacc!=null&&gacc>100)return{ok:false,why:'poor'};
+ const la=pos[0],lo=pos[1];
+ if(BB.some(b=>la>=b[0]&&la<=b[2]&&lo>=b[1]&&lo<=b[3]))return{ok:true,ts:BAKEDT};
+ const c=ovCells[Math.floor(la*2)+':'+Math.floor(lo*2)];
+ if(c&&Date.now()-c<7*864e5)return{ok:true,ts:c};
+ return{ok:false,why:'cov'}}
+function nxtCand(){return near(pos,1500).filter(x=>{if(x.p.t=='t')return x.d<1200;if(heading==null||speed<8)return x.d<600;let da=Math.abs(((bearing(pos,[x.p.la,x.p.lo])-heading+540)%360)-180);return da<65}).sort((a,b)=>a.d-b.d)[0]}
+function nxtDraw(cand){
+ if(cand){const t=POIS[cand.p.t],lim2=cand.p.m;$('nl').textContent=t[2];$('nv').textContent=t[0]+' '+fmtD(cand.d);$('ns').textContent=lim2?'الحد '+lim2+' كم/س':'قدامك';return}
+ const d=rdData();
+ if(d.ok){$('nl').textContent='قدامك';$('nv').textContent='مفيش تنبيه';$('ns').textContent=dShort(d.ts)?('آخر بيانات '+dShort(d.ts)):'قدامك';return}
+ $('nl').textContent='حالة الطريق';$('nv').textContent='مش معروف';
+ $('ns').textContent=d.why=='stale'?'الموقع مش محدّث':d.why=='poor'?'دقة الموقع ضعيفة':'البيانات مش كفاية'}
+setInterval(function(){try{if(!gotFix||!$('v0').classList.contains('on'))return;const v=$('nv').textContent;if(v=='مفيش تنبيه'||v=='مش معروف')nxtDraw(nxtCand())}catch(e){}},3000);
 function checks(){const cap=ST.cap||70,lim=effLimit(),over=speed>lim+3;
  fixUi();
  const sg=$('sign');if(fixFresh()&&!(gacc!=null&&gacc>100)){sg.className='sign'+(roadLim?'':' none')+(over?' over':'');sg.textContent=roadLim?roadLim:'--';sg.title=roadLim?'حد الطريق (مسجّل في الخريطة)':'مفيش حد سرعة مسجّل للطريق ده'}
  if(!gotFix){$('nl').textContent='الموقع';$('nv').textContent=GPSERR?'الموقع مقفول':'بدور على GPS...';$('ns').textContent=GPSERR?'اضغط على GPS فوق بعد ما تسمح بالموقع':'اتأكد إن الموقع شغال';return}
- const cand=near(pos,1500).filter(x=>{if(x.p.t=='t')return x.d<1200;if(heading==null||speed<8)return x.d<600;let da=Math.abs(((bearing(pos,[x.p.la,x.p.lo])-heading+540)%360)-180);return da<65}).sort((a,b)=>a.d-b.d)[0];
- if(cand){const t=POIS[cand.p.t],lim2=cand.p.m;$('nl').textContent=t[2];$('nv').textContent=t[0]+' '+fmtD(cand.d);$('ns').textContent=lim2?'الحد '+lim2+' كم/س':'قدامك';
+ const cand=nxtCand();
+ nxtDraw(cand);
+ if(cand){const lim2=cand.p.m;
   const key=cand.p.la+','+cand.p.lo;
   if(cand.p.t=='c'){const L2=lim2?Math.min(lim2,cap):cap;if(cand.d<800&&speed>L2+3&&cool('r'+key,60000))banner('📷','رادار بعد '+fmtD(cand.d)+'. السرعة المسموحة '+L2+' وسرعتك '+Math.round(speed)+'. هدّي.',true);else if(cand.d<1000&&cool('rs'+key,180000))banner('📷','رادار قدامك بعد '+fmtD(cand.d),false)}
   else if(cand.p.t=='k'&&cand.d<900&&cool('k'+key,240000))banner('🛑','نقطة تفتيش قدامك بعد '+fmtD(cand.d),false)}
- else{$('nl').textContent='قدامك';$('nv').textContent='الطريق خالي';$('ns').textContent='مفيش رادار أو نقطة قريبة'}
  if(over&&speed>cap+3&&cool('cap',60000))banner('🚛','تخطيت سرعة الشاحنة ('+cap+'). هدّي السرعة.',true);
  // community hazards from fleet
  Object.values(events).forEach(v=>{if(!gotFix||v.lat==null||v.truck===TNAME||Date.now()-v.ts>(v.type=='fog'?5400e3:3*3600e3))return;if(['hazard','checkpoint','radar','closed','stopped','bump','fog','sos','impact','crash'].includes(v.type)&&dist(pos,[v.lat,v.lon])<900&&cool('h'+v.k,600000))banner((EVT[v.type]||['⚠️'])[0],(EVT[v.type]||['','بلاغ'])[1]+' قدامك بعد '+fmtD(dist(pos,[v.lat,v.lon]))+' (بلاغ من '+v.truck+')',false)})}
@@ -809,7 +830,7 @@ async function boot(isDemo,gest){demo=isDemo;FLEET=ST.fleet||'';MGR='';TNAME=ST.
  if(live&&ROLE=='driver'){try{const t=await (await fetch(FB+'/f2/'+FLEET+'/trucks/'+encodeURIComponent(TNAME)+'.json')).json();if(t&&t.error){dlg('كود السواقين ده مش صحيح أو متوقف. اطلب كود السواقين من مديرك (مش كود المدير).');delete ST.fleet;save();$('setup').style.display='flex';showSetup();return}if(t&&t.did&&t.did!==DID&&Date.now()-t.ts<90000){dlg('الاسم ده شغال دلوقتي على جهاز تاني. اختار اسم مختلف للشاحنة.');delete ST.name;save();$('setup').style.display='flex';showSetup();return}}catch(e){}
   let off=null;try{off=await (await fetch(FB+'/f2/'+FLEET+'/trucks/__off.json',{cache:'no-store'})).json()}catch(e){}
   if(off){dlg('الشركة دي متوقفة من إدارة درب. كلّم مديرك.');delete ST.fleet;save();$('setup').style.display='flex';showSetup();return}}
- $('app').classList.add('on');initMaps();setTimeout(function(){try{if(!gotFix)tfWait('مستنية إذن الموقع')}catch(e){}} ,9000);setTimeout(rtDraw,1400);net(navigator.onLine);applyRole();fillSet();
+ $('app').classList.add('on');initMaps();setTimeout(function(){try{checks()}catch(e){}},600);setTimeout(function(){try{if(!gotFix)tfWait('مستنية إذن الموقع')}catch(e){}} ,9000);setTimeout(rtDraw,1400);net(navigator.onLine);applyRole();fillSet();
  if(ROLE=='ops'){tab(1);$('n0').style.display='none';$('gpsp').style.display='none'}else{tab(0);if(ROLE!='car')motionInit(gest);wakeLock();demo?startSim():startGPS();startStops()}
  if(live){startFleet();ownPing();if(ROLE=='driver'){const jk=FLEET+'|'+TNAME;if(ST.jk!==jk||Date.now()-(ST.jt||0)>43200000){ST.jk=jk;ST.jt=Date.now();save();setTimeout(()=>pushEv('info','انضم للأسطول',false),1500)}}}
  if(!ST.ackTest)setTimeout(showTest,600);
