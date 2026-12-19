@@ -893,7 +893,7 @@ function wxEval(om,mn,reps,here,now){
 function wxShow(r,now){const bar=$('fogbar');if(!r||!r.length){bar.style.display='none';wxK='';return}
  const k=r.map(x=>x.k+x.lvl).join(),lvl=Math.max(...r.map(x=>x.lvl)),hm=new Date(now).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
  bar.firstChild.textContent=r.some(x=>x.k=='fog')?'🌫️':'🌧️';
- $('fogt').innerHTML=r.map(x=>x.t).join(' ')+' (اتأكد من '+r[0].src+' الساعة '+hm+'. بيانات للمنطقة مش قياس على طريقك. متعتمدش عليها لوحدها.)';bar.style.display='flex';
+ $('fogt').innerHTML=r.map(x=>x.t).join(' ')+' (اتأكد من '+r[0].src+' الساعة '+hm+'. بيانات للمنطقة مش قياس على طريقك.)';bar.style.display='flex';
  if(k!==wxK||now-wxAt>1200000){wxAt=now;banner(r.some(x=>x.k=='fog')?'🌫️':'🌧️',r.map(x=>x.t).join(' '),lvl==2)}wxK=k}
 async function wxTick(){if(wxBusy||demo||ROLE=='ops'||!gotFix||document.hidden)return;const n=Date.now();
  if(!navigator.onLine){if(wxK&&n-wxOk>2400e3)wxShow(null,n);return}
